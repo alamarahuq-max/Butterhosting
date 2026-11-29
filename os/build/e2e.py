@@ -292,7 +292,9 @@ def main():
         r = api("a=create&n=x&type=java"); check("Rejects an invalid name", not r.get("ok"), r.get("error"))
         # control
         check("Stop works", api("a=stop&n=test-bed").get("ok"))
-        time.sleep(3); sv = {s["name"]: s for s in api("a=status").get("servers", [])}
+        for _ in range(12):  # give Docker up to ~36 s to finish stopping; this check was flaky with one fixed 3 s wait
+            time.sleep(3); sv = {s["name"]: s for s in api("a=status").get("servers", [])}
+            if sv.get("test-bed", {}).get("state") != "running": break
         check("Stopped server shows as not running", sv.get("test-bed", {}).get("state") != "running", sv.get("test-bed", {}).get("state"))
         api("a=delete&n=test-bed2"); time.sleep(6); check("Start works", api("a=start&n=test-bed").get("ok"))
         check("Delete works", api("a=delete&n=test-bed").get("ok"))

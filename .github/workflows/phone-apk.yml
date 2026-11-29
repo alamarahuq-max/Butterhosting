@@ -21,10 +21,13 @@ jobs:
         run: |
           go get github.com/df-mc/dragonfly@latest
           go mod tidy
-          mkdir -p ../android/app/src/main/jniLibs/arm64-v8a
-          GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -ldflags="-s -w" -o ../android/app/src/main/jniLibs/arm64-v8a/libdragonfly.so .
-          ls -l ../android/app/src/main/jniLibs/arm64-v8a/
-          file ../android/app/src/main/jniLibs/arm64-v8a/libdragonfly.so
+          L=../android/app/src/main/jniLibs
+          # one server binary per phone CPU type, so the APK installs on 64-bit, 32-bit and emulator devices
+          mkdir -p $L/arm64-v8a $L/armeabi-v7a $L/x86_64
+          GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -ldflags="-s -w" -o $L/arm64-v8a/libdragonfly.so .
+          GOOS=linux GOARCH=arm GOARM=7 CGO_ENABLED=0 go build -ldflags="-s -w" -o $L/armeabi-v7a/libdragonfly.so .
+          GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -ldflags="-s -w" -o $L/x86_64/libdragonfly.so .
+          ls -l $L/*/
       - name: Build the APK
         working-directory: phone/android
         run: gradle --no-daemon assembleDebug

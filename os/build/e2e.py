@@ -221,6 +221,8 @@ def main():
         check("Hot-plug works: a Wi-Fi adapter that appears after boot is noticed by the daemon", "WIFID_RUNNING" in o and "adapter ready" in o, o.replace("\n", " ")[-300:])
         c, o = vm.sh("butter-net status; butter-net scan | head -c 200", 40)
         check("butter-net sees the Wi-Fi adapter and reports status as JSON", '"wifi_adapter":true' in o and '"ok":true' in o, o.strip()[-260:])
+        c, o = vm.sh("TERM=dumb timeout 6 butter-status 2>&1 | sed 's/\x1b\[[0-9;]*[A-Za-z]//g' | grep -E 'ButterOS|Network|Status|Open' | head -6", 30)
+        check("Plain tty1 status screen shows name, network, status and address", "Network" in o and "Status" in o and "Open" in o, o.strip()[-200:])
         # Java server
         r = api("a=create&n=test-java&type=java&mem=1024&share=internet", timeout=900) if st.get("ok") else {"ok": False, "error": "skipped, web page is down"}; check("Create Java server via web API", r.get("ok"), r)
         lg = ""

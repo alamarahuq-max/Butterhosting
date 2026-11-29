@@ -17,6 +17,7 @@ $(cat "${BUTTER_APKS_FILE:-/dev/null}" 2>/dev/null | tr ' ' '\n' | sed '/^$/d')
 W
 # our files
 install -m 755 "$SRC/os/butter-tui"            "$tmp/usr/local/bin/butter-tui"
+install -m 755 "$SRC/os/butter-status"         "$tmp/usr/local/bin/butter-status"
 install -m 755 "$SRC/os/butter-tui-lite"       "$tmp/usr/local/bin/butter-tui-lite"
 install -m 755 "$SRC/os/butter-backup-setup"   "$tmp/usr/local/bin/butter-backup-setup"
 install -m 755 "$SRC/os/butter-wifi"           "$tmp/usr/local/bin/butter-wifi"
@@ -59,7 +60,7 @@ cat > "$tmp/etc/inittab" <<'I'
 ::sysinit:/sbin/openrc sysinit
 ::sysinit:/sbin/openrc boot
 ::wait:/sbin/openrc default
-tty1::respawn:/sbin/getty -n -l /usr/local/bin/butter-tui 38400 tty1
+tty1::respawn:/sbin/getty -n -l /usr/local/bin/butter-status 38400 tty1
 tty2::respawn:/sbin/getty 38400 tty2
 ttyS0::respawn:/usr/local/bin/serial-getty
 ::ctrlaltdel:/sbin/reboot

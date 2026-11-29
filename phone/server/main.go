@@ -38,7 +38,7 @@ func main() {
 		uc.Players.MaxCount = n
 	}
 	if r, err := strconv.Atoi(env("BUTTER_RADIUS", "6")); err == nil {
-		uc.Players.MaxChunkRadius = r
+		uc.Players.MaximumChunkRadius = r
 	}
 	uc.Server.AuthEnabled = env("BUTTER_AUTH", "1") == "1"
 

@@ -41,11 +41,12 @@ class MainActivity : Activity() {
     private lateinit var pill: TextView; private lateinit var dot: View
     private lateinit var addr: TextView; private lateinit var port: TextView
     private lateinit var pVal: TextView; private lateinit var pSub: TextView
-    private lateinit var mVal: TextView; private lateinit var mSub: TextView; private lateinit var mBar: Bar
+    private lateinit var mVal: TextView; private lateinit var mSub: TextView; private lateinit var mBar: Graph; private lateinit var pGraph: Graph
     private lateinit var uVal: TextView; private lateinit var uSub: TextView
     private lateinit var btn: Button; private lateinit var logv: TextView; private lateinit var logCard: LinearLayout
     private var stats: JSONObject? = null
     private var starting = false
+    private var ticks = 0
 
     private val prefs get() = getSharedPreferences("s", 0)
     private fun dp(v: Float) = (v * scale * resources.displayMetrics.density).toInt()
@@ -74,13 +75,27 @@ class MainActivity : Activity() {
         background = focusBg(bg, 12f); stateListAnimator = null; minHeight = dp(48f); minimumHeight = dp(48f); isFocusable = true; setOnClickListener { onClick() }
     }
 
-    /** Small progress bar. */
-    class Bar(c: Context) : View(c) {
-        var frac = 0f; var fill = Color.parseColor("#FFD23F"); var track = Color.parseColor("#352B20")
-        private val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+    /** Live area graph: newest sample on the right, optional cap line, optional stepped look. */
+    class Graph(c: Context, private val step: Boolean = false) : View(c) {
+        val data = ArrayList<Float>(); var top = 1f; var color = Color.parseColor("#FFD23F")
+        private val grid = Color.parseColor("#352B20")
+        private val line = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { style = android.graphics.Paint.Style.STROKE; strokeWidth = 4f; strokeJoin = android.graphics.Paint.Join.ROUND }
+        private val fill = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+        private val gp = android.graphics.Paint().apply { color = grid; strokeWidth = 2f }
+        fun push(v: Float, cap: Float) { data.add(v); while (data.size > 60) data.removeAt(0); top = cap; invalidate() }
         override fun onDraw(cv: android.graphics.Canvas) {
-            val r = height / 2f; p.color = track; cv.drawRoundRect(0f, 0f, width.toFloat(), height.toFloat(), r, r, p)
-            p.color = fill; cv.drawRoundRect(0f, 0f, width * frac.coerceIn(0.02f, 1f), height.toFloat(), r, r, p)
+            val w = width.toFloat(); val h = height.toFloat()
+            for (i in 0..3) cv.drawLine(0f, h * i / 3f, w, h * i / 3f, gp)
+            if (data.size < 2) return
+            val path = android.graphics.Path(); val n = 60f
+            val x0 = w - (data.size - 1) * w / (n - 1)
+            data.forEachIndexed { i, v ->
+                val x = x0 + i * w / (n - 1); val y = h - (v / top).coerceIn(0f, 1f) * (h - 6f) - 3f
+                if (i == 0) path.moveTo(x, y) else { if (step) path.lineTo(x, h - (data[i - 1] / top).coerceIn(0f, 1f) * (h - 6f) - 3f); path.lineTo(x, y) }
+            }
+            val area = android.graphics.Path(path); area.lineTo(w, h); area.lineTo(x0, h); area.close()
+            fill.shader = android.graphics.LinearGradient(0f, 0f, 0f, h, Color.argb(110, Color.red(color), Color.green(color), Color.blue(color)), Color.argb(0, Color.red(color), Color.green(color), Color.blue(color)), android.graphics.Shader.TileMode.CLAMP)
+            cv.drawPath(area, fill); line.color = color; cv.drawPath(path, line)
         }
     }
 
@@ -97,9 +112,8 @@ class MainActivity : Activity() {
 
         // header
         val head = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
-        head.addView(ImageView(this).apply { setImageResource(R.drawable.mascot) }, LinearLayout.LayoutParams(dp(44f), dp(44f)))
-        val ttl = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12f), 0, 0, 0) }
-        ttl.addView(text("Butter Host", 22f, INK, true)); ttl.addView(text(if (tv) "Running on this TV" else "Running on this phone", 13f, MUTE))
+        val ttl = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        ttl.addView(text("Butter Host", 26f, BUTTER, true)); ttl.addView(text(if (tv) "Running on this TV" else "Running on this phone", 13f, MUTE))
         head.addView(ttl, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         val pillBox = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; background = round(CARD, 20f, LINE); setPadding(dp(12f), dp(7f), dp(14f), dp(7f)) }
         dot = View(this).apply { background = round(MUTE, 6f) }; pillBox.addView(dot, LinearLayout.LayoutParams(dp(10f), dp(10f)).apply { rightMargin = dp(8f) })
@@ -114,16 +128,22 @@ class MainActivity : Activity() {
         (copy.parent as LinearLayout).let { it.removeView(copy); it.addView(copy, lp(top = 12f)) }
         (addr.parent as LinearLayout).let { it.removeView(addr); it.addView(addr, 1, lp(top = 6f)) }
 
-        // stat tiles
-        pVal = text("0", 28f, INK, true); pSub = text("of 8 players", 12f, MUTE)
-        mVal = text("0", 28f, INK, true); mSub = text("MB of 400", 12f, MUTE); mBar = Bar(this)
-        uVal = text("0:00", 28f, INK, true); uSub = text("uptime", 12f, MUTE)
-        val tiles = LinearLayout(this)
-        fun tile(a: View, b: View, c: View? = null) = card(a, b).apply { if (c != null) addView(c, lp(h = dp(6f), top = 8f)) }
-        tiles.addView(tile(pVal, pSub), lp(0, top = 0f, weight = 1f))
-        tiles.addView(tile(mVal, mSub, mBar), lp(0, top = 0f, weight = 1f).apply { leftMargin = dp(10f); rightMargin = dp(10f) })
-        tiles.addView(tile(uVal, uSub), lp(0, top = 0f, weight = 1f))
-        col.addView(tiles, lp(top = 12f))
+        // graphs
+        pVal = text("0", 40f, INK, true); pSub = text("of 8 players", 13f, MUTE)
+        mVal = text("0", 40f, INK, true); mSub = text("MB of 400", 13f, MUTE); mBar = Graph(this); pGraph = Graph(this, true).apply { color = GREEN }
+        uVal = text("0:00", 22f, INK, true); uSub = text("uptime", 13f, MUTE)
+        fun gcard(title: String, v: TextView, sub: TextView, g: Graph): LinearLayout {
+            val top = LinearLayout(this).apply { gravity = Gravity.BOTTOM }
+            top.addView(v); top.addView(sub.apply { setPadding(dp(8f), 0, 0, dp(5f)) })
+            return card(text(title, 13f, MUTE), top.also { it.setPadding(0, dp(6f), 0, dp(10f)) }, g.also { it.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(84f)) })
+        }
+        val gr = LinearLayout(this).apply { orientation = if (tv) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL }
+        gr.addView(gcard("Memory", mVal, mSub, mBar), if (tv) lp(0, weight = 1f).apply { rightMargin = dp(6f) } else lp(top = 0f))
+        gr.addView(gcard("Players", pVal, pSub, pGraph), if (tv) lp(0, weight = 1f).apply { leftMargin = dp(6f) } else lp(top = 12f))
+        col.addView(gr, lp(top = 12f))
+        val up = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; background = round(CARD, 16f, LINE); setPadding(dp(18f), dp(14f), dp(18f), dp(14f)) }
+        up.addView(text("Uptime", 13f, MUTE), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)); up.addView(uVal)
+        col.addView(up, lp(top = 12f))
 
         // start / stop
         btn = button("Start server", BUTTER, Color.parseColor("#2B2113")) { toggle() }
@@ -213,9 +233,10 @@ class MainActivity : Activity() {
         val max = stats?.optInt("max", conf("max", 8)) ?: conf("max", if (tv) 4 else 8)
         pVal.text = (stats?.optInt("players", 0) ?: 0).toString(); pSub.text = "of $max players"
         val cap = conf("mem", if (tv) 250 else 400); val rss = stats?.optDouble("rss_mb", 0.0) ?: 0.0
-        mVal.text = if (on) rss.toInt().toString() else "0"; mSub.text = "MB of $cap"; mBar.frac = (rss / cap).toFloat(); mBar.fill = if (rss > cap * 0.9) RED else BUTTER; mBar.invalidate()
+        mVal.text = if (on) rss.toInt().toString() else "0"; mSub.text = "MB of $cap"; mBar.color = if (rss > cap * 0.9) RED else BUTTER
+        if (on && ticks++ % 1 == 0) { mBar.push(rss.toFloat(), cap.toFloat()); pGraph.push((stats?.optInt("players", 0) ?: 0).toFloat(), maxOf(max, 1).toFloat()) }
         val up = stats?.optInt("uptime_s", 0) ?: 0
-        uVal.text = if (on) "%d:%02d".format(up / 3600, up % 3600 / 60) else "0:00"; uSub.text = if (up >= 3600) "hours:min up" else "uptime"
+        uVal.text = if (on) "%d:%02d".format(up / 3600, up % 3600 / 60) else "0:00"; 
         btn.text = if (want || on) "Stop server" else "Start server"
         val f = File(filesDir, "world/server.log"); if (logCard.visibility == View.VISIBLE) logv.text = if (f.exists()) f.readLines().takeLast(18).joinToString("\n") else ""
     }

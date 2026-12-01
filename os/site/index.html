@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Download ButterOS: a RAM-only operating system that turns an old PC into a Minecraft server.">
-<link rel="icon" href="logo.svg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%23FFD23F%27/%3E%3Ctext x=%2732%27 y=%2746%27 font-size=%2740%27 font-family=%27Georgia%27 font-weight=%27700%27 text-anchor=%27middle%27 fill=%27%231D1A3A%27%3EB%3C/text%3E%3C/svg%3E">
 <title>ButterOS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -79,11 +79,41 @@ details p{margin:10px 0 0;color:var(--mute);max-width:62ch}
 @media (max-width:860px){.hero{grid-template-columns:1fr}.stage{order:-1}.mascot{width:min(70%,260px)}ol.steps{grid-template-columns:1fr 1fr}.t.big,.t.s3,.t.s2{grid-column:span 6}.app{grid-template-columns:minmax(0,1fr)}.fgrid{grid-template-columns:1fr 1fr}.fgrid>div:first-child{grid-column:1/-1}.fb{flex-direction:column}}
 @media (max-width:480px){ol.steps{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.mascot{animation:none}.btn,details summary::after{transition:none}}
+
+/* ButterHosting look: cream + butter + indigo ink, NType display, chunky outlines with hard offset shadows */
+@font-face{font-family:"NType 82";src:url(fonts/ntype82.woff2) format("woff2");font-display:swap}
+:root{--bg:#FFFAEC;--ink:#1D1A3A;--mute:#55527A;--card:#FFFFFF;--line:#1D1A3A;--butter:#FFD23F;--on-b:#1D1A3A;--display:"NType 82",Georgia,"Times New Roman",serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12102A;--ink:#FFF3C4;--mute:#BDB8EC;--card:#1B1840;--line:#FFF3C4}}
+:root[data-theme="dark"]{--bg:#12102A;--ink:#FFF3C4;--mute:#BDB8EC;--card:#1B1840;--line:#FFF3C4}
+h1,h2,.wm,.brand{font-family:var(--display);font-weight:400;letter-spacing:-.01em}
+h1{line-height:1.02}.brand{font-size:26px}
+header.top{border-bottom:2px solid var(--ink);margin-bottom:8px}
+.btn{border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);background:var(--card);color:var(--ink);transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn.b{background:var(--butter);color:#1D1A3A}.btn.g{background:transparent;color:var(--ink);box-shadow:4px 4px 0 var(--ink)}
+.btn.sm{box-shadow:3px 3px 0 var(--ink)}
+ol.steps li,.t{box-shadow:5px 5px 0 var(--ink);border:2px solid var(--ink);border-radius:18px;background:var(--card)}
+.t.big{background:var(--butter);color:#1D1A3A;box-shadow:5px 5px 0 var(--ink)}.t.big p{color:#3a3560}
+.t h3,ol.steps b,summary{font-family:var(--display);font-weight:400}.t h3{font-size:24px}
+ol.steps li::before{border:2px solid var(--ink);font-family:var(--display)}
+.tag{border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);background:var(--card);border-radius:999px}
+.chips i{box-shadow:none;border:1.5px solid currentColor}
+.tabs{background:transparent;border:2px solid var(--ink);padding:3px}.tabs button[aria-selected=true]{background:var(--butter);color:#1D1A3A;box-shadow:none}
+.cmd{border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);background:#1D1A3A}
+details{border-top:2px solid var(--ink)}details:last-of-type{border-bottom:2px solid var(--ink)}
+.stage::before{background:radial-gradient(closest-side,color-mix(in srgb,var(--butter) 70%,transparent),transparent)}
+.wm{font-size:clamp(64px,min(17vw,30svh),300px);line-height:.85;letter-spacing:-.02em}
+.ft{background:#1D1A3A;color:#FFF3C4}
+.mq{border-block:2px solid var(--ink);background:var(--butter);color:#1D1A3A;overflow:hidden;font-family:var(--display);font-size:22px}
+.mq div{display:flex;gap:48px;white-space:nowrap;padding:12px 0;width:max-content;animation:mq 30s linear infinite}
+@keyframes mq{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.mq div{animation:none}}
 </style>
 </head><body style="padding-top:env(safe-area-inset-top,0px)">
 <div class="w">
-<header class="top"><a class="brand" href="#top"><svg class="lg" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M10 22 L20 12 H54 L44 22Z" fill="#FFF0A8"/><path d="M44 22 L54 12 V46 Q54 54 46 54 H44Z" fill="#F0B400"/><rect x="10" y="22" width="34" height="32" rx="7" fill="#FFD23F"/><path d="M10 25 Q10 20 15 20 H39 Q44 20 44 25 V27 Q40 27 40 31 Q40 35 37 35 Q34 35 34 31 Q34 27 30 27 H20 Q17 27 17 30 Q17 33 14 33 Q11 33 11 30 Q10 29 10 25Z" fill="#FFE46B"/><ellipse cx="20" cy="40" rx="3" ry="4" fill="#2B2113"/><ellipse cx="33" cy="40" rx="3" ry="4" fill="#2B2113"/><circle cx="21" cy="38.500" r="1.100" fill="#fff"/><circle cx="34" cy="38.500" r="1.100" fill="#fff"/><path d="M23 46 Q26.500 50 30 46" fill="none" stroke="#2B2113" stroke-width="2" stroke-linecap="round"/></svg>
+<header class="top"><a class="brand" href="#top">
 ButterOS</a><a class="btn sm b" href="https://github.com/alamarahuq-max/Butterhosting/releases/download/latest-iso/ButterOS.iso" rel="noopener">Download</a></header>
+<div class="mq" aria-hidden="true"><div><span>Runs in RAM</span><span>✦</span><span>Free forever</span><span>✦</span><span>Old PCs welcome</span><span>✦</span><span>Bedrock &amp; Java</span><span>✦</span><span>Runs in RAM</span><span>✦</span><span>Free forever</span><span>✦</span><span>Old PCs welcome</span><span>✦</span><span>Bedrock &amp; Java</span><span>✦</span><span>Runs in RAM</span><span>✦</span><span>Free forever</span><span>✦</span><span>Old PCs welcome</span><span>✦</span><span>Bedrock &amp; Java</span><span>✦</span><span>Runs in RAM</span><span>✦</span><span>Free forever</span><span>✦</span><span>Old PCs welcome</span><span>✦</span><span>Bedrock &amp; Java</span><span>✦</span></div></div>
 <main id="top">
 <div class="hero">
  <div>
@@ -155,7 +185,7 @@ ButterOS</a><a class="btn sm b" href="https://github.com/alamarahuq-max/Butterho
   <div><h4>Learn</h4><a href="#start">Install steps</a><a href="https://github.com/alamarahuq-max/Butterhosting/releases/tag/latest-iso" rel="noopener">Release notes</a></div>
   <div><h4>Project</h4><a href="https://github.com/alamarahuq-max/Butterhosting" rel="noopener">GitHub</a><a href="#top">Back to top</a></div>
  </div>
- <div class="w" style="padding:0"><h2 class="wm"><svg class="lg" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M10 22 L20 12 H54 L44 22Z" fill="#FFF0A8"/><path d="M44 22 L54 12 V46 Q54 54 46 54 H44Z" fill="#F0B400"/><rect x="10" y="22" width="34" height="32" rx="7" fill="#FFD23F"/><path d="M10 25 Q10 20 15 20 H39 Q44 20 44 25 V27 Q40 27 40 31 Q40 35 37 35 Q34 35 34 31 Q34 27 30 27 H20 Q17 27 17 30 Q17 33 14 33 Q11 33 11 30 Q10 29 10 25Z" fill="#FFE46B"/><ellipse cx="20" cy="40" rx="3" ry="4" fill="#2B2113"/><ellipse cx="33" cy="40" rx="3" ry="4" fill="#2B2113"/><circle cx="21" cy="38.500" r="1.100" fill="#fff"/><circle cx="34" cy="38.500" r="1.100" fill="#fff"/><path d="M23 46 Q26.500 50 30 46" fill="none" stroke="#2B2113" stroke-width="2" stroke-linecap="round"/></svg>
+ <div class="w" style="padding:0"><h2 class="wm">
 ButterOS</h2><div class="fb"><span>© 2026 ButterHosting</span><span>Move your mouse over the hands</span></div></div>
 </footer>
 <script>

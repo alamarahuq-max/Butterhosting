@@ -3,11 +3,16 @@
 package main
 
 import (
+	"bufio"
 	"context"
+	"encoding/json"
 	"log/slog"
 	"net"
+	"net/http"
 	"os"
+	"runtime"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/df-mc/dragonfly/server"
@@ -48,9 +53,46 @@ func main() {
 		os.Exit(1)
 	}
 	srv := conf.New()
+	go serveStats(srv, uc.Server.Name)
 	srv.CloseOnProgramEnd()
 	log.Info("Butter Phone server starting", "address", uc.Network.Address)
 	srv.Listen()
 	for range srv.Accept() {
 	}
+}
+
+var started = time.Now()
+
+// rssMB reads the real resident memory of this process from /proc, which is what the phone actually spends.
+func rssMB() float64 {
+	f, err := os.Open("/proc/self/status")
+	if err != nil {
+		return 0
+	}
+	defer f.Close()
+	sc := bufio.NewScanner(f)
+	for sc.Scan() {
+		if strings.HasPrefix(sc.Text(), "VmRSS:") {
+			fs := strings.Fields(sc.Text())
+			if len(fs) >= 2 {
+				kb, _ := strconv.ParseFloat(fs[1], 64)
+				return kb / 1024
+			}
+		}
+	}
+	return 0
+}
+
+// serveStats gives the Android app a tiny local status page: players, memory and uptime.
+func serveStats(srv *server.Server, name string) {
+	http.HandleFunc("/stats", func(w http.ResponseWriter, r *http.Request) {
+		var m runtime.MemStats
+		runtime.ReadMemStats(&m)
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(map[string]any{
+			"name": name, "players": srv.PlayerCount(), "max": srv.MaxPlayerCount(),
+			"rss_mb": rssMB(), "heap_mb": float64(m.HeapAlloc) / 1048576, "uptime_s": int(time.Since(started).Seconds()),
+		})
+	})
+	_ = http.ListenAndServe("127.0.0.1:19133", nil)
 }

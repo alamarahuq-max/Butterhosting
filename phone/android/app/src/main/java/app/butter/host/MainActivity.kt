@@ -2,70 +2,225 @@ package app.butter.host
 
 import android.Manifest
 import android.app.Activity
+import android.app.UiModeManager
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.StateListDrawable
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.text.InputType
 import android.view.Gravity
+import android.view.View
 import android.view.ViewGroup
 import android.widget.*
+import org.json.JSONObject
 import java.io.File
+import java.net.HttpURLConnection
 import java.net.Inet4Address
 import java.net.NetworkInterface
+import java.net.URL
+import kotlin.concurrent.thread
 
-/** One screen: name, address, Start / Stop. */
+/** Dashboard for the phone / TV server: address, players, memory, uptime, start and stop, a few settings. Works with touch and a TV remote. */
 class MainActivity : Activity() {
-    private lateinit var status: TextView
-    private lateinit var addr: TextView
-    private lateinit var btn: Button
-    private lateinit var logv: TextView
+    private val BG = Color.parseColor("#17120D"); private val CARD = Color.parseColor("#211A13"); private val LINE = Color.parseColor("#352B20")
+    private val BUTTER = Color.parseColor("#FFD23F"); private val INK = Color.parseColor("#F6EEE0"); private val MUTE = Color.parseColor("#A69A88")
+    private val GREEN = Color.parseColor("#4ADE80"); private val AMBER = Color.parseColor("#FBA94C"); private val RED = Color.parseColor("#F87171")
+
     private val h = Handler(Looper.getMainLooper())
+    private var tv = false
+    private var scale = 1f
+    private lateinit var pill: TextView; private lateinit var dot: View
+    private lateinit var addr: TextView; private lateinit var port: TextView
+    private lateinit var pVal: TextView; private lateinit var pSub: TextView
+    private lateinit var mVal: TextView; private lateinit var mSub: TextView; private lateinit var mBar: Bar
+    private lateinit var uVal: TextView; private lateinit var uSub: TextView
+    private lateinit var btn: Button; private lateinit var logv: TextView; private lateinit var logCard: LinearLayout
+    private var stats: JSONObject? = null
+    private var starting = false
 
-    private fun running() = getSharedPreferences("s", 0).getBoolean("running", false)
-    private fun ip(): String? = NetworkInterface.getNetworkInterfaces().toList().flatMap { it.inetAddresses.toList() }
-        .firstOrNull { it is Inet4Address && !it.isLoopbackAddress }?.hostAddress
+    private val prefs get() = getSharedPreferences("s", 0)
+    private fun dp(v: Float) = (v * scale * resources.displayMetrics.density).toInt()
+    private fun ip(): String? = try { NetworkInterface.getNetworkInterfaces().toList().flatMap { it.inetAddresses.toList() }
+        .firstOrNull { it is Inet4Address && !it.isLoopbackAddress }?.hostAddress } catch (e: Exception) { null }
 
-    private fun tv(t: String, sp: Float, c: Int, bold: Boolean = false) = TextView(this).apply {
-        text = t; textSize = sp; setTextColor(c); if (bold) typeface = Typeface.DEFAULT_BOLD
-        setPadding(0, 0, 0, 24)
+    private fun round(c: Int, r: Float, stroke: Int = 0) = GradientDrawable().apply { setColor(c); cornerRadius = dp(r).toFloat(); if (stroke != 0) setStroke(dp(1f), stroke) }
+    /** Button background that shows a clear butter ring when focused with a remote or keyboard. */
+    private fun focusBg(c: Int, r: Float): StateListDrawable = StateListDrawable().apply {
+        addState(intArrayOf(android.R.attr.state_focused), GradientDrawable().apply { setColor(c); cornerRadius = dp(r).toFloat(); setStroke(dp(3f), Color.WHITE) })
+        addState(intArrayOf(android.R.attr.state_pressed), round(Color.argb(200, Color.red(c), Color.green(c), Color.blue(c)), r))
+        addState(intArrayOf(), round(c, r))
     }
+    private fun text(t: String, sp: Float, c: Int = INK, bold: Boolean = false) = TextView(this).apply {
+        text = t; setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, sp * scale); setTextColor(c); if (bold) typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        includeFontPadding = false
+    }
+    private fun card(vararg v: View) = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL; background = round(CARD, 16f, LINE); setPadding(dp(18f), dp(16f), dp(18f), dp(16f))
+        v.forEach { addView(it) }
+    }
+    private fun lp(w: Int = ViewGroup.LayoutParams.MATCH_PARENT, h: Int = ViewGroup.LayoutParams.WRAP_CONTENT, top: Float = 0f, weight: Float = 0f) =
+        LinearLayout.LayoutParams(w, h, weight).apply { topMargin = dp(top) }
+    private fun button(label: String, bg: Int, fg: Int, onClick: () -> Unit) = Button(this).apply {
+        text = label; isAllCaps = false; setTextColor(fg); setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 16f * scale); typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        background = focusBg(bg, 12f); stateListAnimator = null; minHeight = dp(48f); minimumHeight = dp(48f); isFocusable = true; setOnClickListener { onClick() }
+    }
+
+    /** Small progress bar. */
+    class Bar(c: Context) : View(c) {
+        var frac = 0f; var fill = Color.parseColor("#FFD23F"); var track = Color.parseColor("#352B20")
+        private val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+        override fun onDraw(cv: android.graphics.Canvas) {
+            val r = height / 2f; p.color = track; cv.drawRoundRect(0f, 0f, width.toFloat(), height.toFloat(), r, r, p)
+            p.color = fill; cv.drawRoundRect(0f, 0f, width * frac.coerceIn(0.02f, 1f), height.toFloat(), r, r, p)
+        }
+    }
+
+    private fun memChoices() = if (tv) intArrayOf(150, 200, 250, 300, 400) else intArrayOf(200, 300, 400, 600, 800)
+    private fun conf(k: String, d: Int) = prefs.getInt(k, d)
 
     override fun onCreate(s: Bundle?) {
         super.onCreate(s)
-        if (Build.VERSION.SDK_INT >= 33) requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
-        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(56, 120, 56, 56); setBackgroundColor(Color.parseColor("#17120D")) }
-        root.addView(tv("Butter Host", 30f, Color.parseColor("#FFD23F"), true))
-        status = tv("", 20f, Color.WHITE); root.addView(status)
-        addr = tv("", 18f, Color.parseColor("#C9BBA5")); root.addView(addr)
-        btn = Button(this).apply { textSize = 18f; setOnClickListener { toggle() } }
-        root.addView(btn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        root.addView(tv("A small Bedrock server for friends on the same Wi-Fi. It keeps its memory under about 400 MB. Add the address above in Minecraft: Play, Servers, Add Server.", 14f, Color.parseColor("#9A8F7E")).apply { setPadding(0, 40, 0, 24) })
-        logv = tv("", 11f, Color.parseColor("#7D7062")).apply { typeface = Typeface.MONOSPACE }
-        root.addView(ScrollView(this).apply { addView(logv) }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
-        setContentView(root)
+        tv = (getSystemService(Context.UI_MODE_SERVICE) as UiModeManager).currentModeType == Configuration.UI_MODE_TYPE_TELEVISION
+        scale = if (tv) 1.35f else 1f
+        if (Build.VERSION.SDK_INT >= 33 && !tv) requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
+
+        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(18f), dp(22f), dp(18f), dp(28f)) }
+
+        // header
+        val head = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+        head.addView(ImageView(this).apply { setImageResource(R.drawable.mascot) }, LinearLayout.LayoutParams(dp(44f), dp(44f)))
+        val ttl = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12f), 0, 0, 0) }
+        ttl.addView(text("Butter Host", 22f, INK, true)); ttl.addView(text(if (tv) "Running on this TV" else "Running on this phone", 13f, MUTE))
+        head.addView(ttl, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        val pillBox = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; background = round(CARD, 20f, LINE); setPadding(dp(12f), dp(7f), dp(14f), dp(7f)) }
+        dot = View(this).apply { background = round(MUTE, 6f) }; pillBox.addView(dot, LinearLayout.LayoutParams(dp(10f), dp(10f)).apply { rightMargin = dp(8f) })
+        pill = text("Stopped", 14f, INK, true); pillBox.addView(pill)
+        head.addView(pillBox)
+        col.addView(head)
+
+        // address
+        addr = text("", 30f, BUTTER, true); port = text("", 14f, MUTE)
+        val copy = button("Copy address", LINE, INK) { copyAddr() }
+        col.addView(card(text("Join with Minecraft Bedrock", 13f, MUTE), addr.also { (it.layoutParams as? LinearLayout.LayoutParams) }, port, copy.also { }), lp(top = 18f))
+        (copy.parent as LinearLayout).let { it.removeView(copy); it.addView(copy, lp(top = 12f)) }
+        (addr.parent as LinearLayout).let { it.removeView(addr); it.addView(addr, 1, lp(top = 6f)) }
+
+        // stat tiles
+        pVal = text("0", 28f, INK, true); pSub = text("of 8 players", 12f, MUTE)
+        mVal = text("0", 28f, INK, true); mSub = text("MB of 400", 12f, MUTE); mBar = Bar(this)
+        uVal = text("0:00", 28f, INK, true); uSub = text("uptime", 12f, MUTE)
+        val tiles = LinearLayout(this)
+        fun tile(a: View, b: View, c: View? = null) = card(a, b).apply { if (c != null) addView(c, lp(h = dp(6f), top = 8f)) }
+        tiles.addView(tile(pVal, pSub), lp(0, top = 0f, weight = 1f))
+        tiles.addView(tile(mVal, mSub, mBar), lp(0, top = 0f, weight = 1f).apply { leftMargin = dp(10f); rightMargin = dp(10f) })
+        tiles.addView(tile(uVal, uSub), lp(0, top = 0f, weight = 1f))
+        col.addView(tiles, lp(top = 12f))
+
+        // start / stop
+        btn = button("Start server", BUTTER, Color.parseColor("#2B2113")) { toggle() }
+        btn.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 18f * scale); btn.minHeight = dp(56f); btn.minimumHeight = dp(56f)
+        col.addView(btn, lp(top = 14f))
+
+        // settings
+        val set = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        set.addView(text("Settings", 16f, INK, true))
+        if (!tv) set.addView(nameRow(), lp(top = 10f))
+        set.addView(stepRow("Memory limit", { "${conf("mem", if (tv) 250 else 400)} MB" }, { d -> val c = memChoices(); val i = c.indexOf(conf("mem", if (tv) 250 else 400)).coerceAtLeast(0); prefs.edit().putInt("mem", c[(i + d).coerceIn(0, c.size - 1)]).apply() }), lp(top = 10f))
+        set.addView(stepRow("View distance", { "${conf("radius", if (tv) 4 else 6)} chunks" }, { d -> prefs.edit().putInt("radius", (conf("radius", if (tv) 4 else 6) + d).coerceIn(3, 10)).apply() }), lp(top = 6f))
+        set.addView(stepRow("Max players", { "${conf("max", if (tv) 4 else 8)}" }, { d -> prefs.edit().putInt("max", (conf("max", if (tv) 4 else 8) + d).coerceIn(1, 20)).apply() }), lp(top = 6f))
+        set.addView(text("Changes apply the next time you start the server.", 12f, MUTE), lp(top = 8f))
+        col.addView(card(set), lp(top = 14f))
+
+        // how to join
+        col.addView(card(text("How friends join", 16f, INK, true),
+            text("Open Minecraft on the same Wi-Fi, choose Play, then Servers, then Add Server. Type the address and port above and save.", 14f, MUTE).apply { setPadding(0, dp(8f), 0, 0) }), lp(top = 14f))
+
+        // log
+        logv = text("", 11f, MUTE).apply { typeface = Typeface.MONOSPACE }
+        logCard = card(logv).apply { visibility = View.GONE }
+        val logBtn = button("Show log", LINE, INK) { logCard.visibility = if (logCard.visibility == View.GONE) View.VISIBLE else View.GONE; (it as? Button)?.text = "Hide log".takeIf { logCard.visibility == View.VISIBLE } ?: "Show log" }
+        logBtn.setOnClickListener { logCard.visibility = if (logCard.visibility == View.GONE) View.VISIBLE else View.GONE; logBtn.text = if (logCard.visibility == View.VISIBLE) "Hide log" else "Show log" }
+        col.addView(logBtn, lp(top = 14f)); col.addView(logCard, lp(top = 8f))
+
+        val sv = ScrollView(this).apply { setBackgroundColor(BG); isFillViewport = true; addView(col, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)) }
+        // keep it readable on a wide TV screen
+        val wrap = FrameLayout(this).apply { setBackgroundColor(BG) }
+        wrap.addView(sv, FrameLayout.LayoutParams(minOf(resources.displayMetrics.widthPixels, dp(760f)), ViewGroup.LayoutParams.MATCH_PARENT, Gravity.CENTER_HORIZONTAL))
+        setContentView(wrap)
+        btn.requestFocus()
     }
+
+    private fun nameRow(): View = LinearLayout(this).apply {
+        gravity = Gravity.CENTER_VERTICAL
+        addView(text("Server name", 14f, MUTE), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        addView(EditText(this@MainActivity).apply {
+            setText(prefs.getString("name", "Butter Host")); setTextColor(INK); setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 15f); inputType = InputType.TYPE_CLASS_TEXT
+            setSingleLine(); background = round(BG, 10f, LINE); setPadding(dp(12f), dp(8f), dp(12f), dp(8f)); filters = arrayOf(android.text.InputFilter.LengthFilter(32))
+            addTextChangedListener(object : android.text.TextWatcher { override fun afterTextChanged(e: android.text.Editable?) { prefs.edit().putString("name", e.toString()).apply() }
+                override fun beforeTextChanged(a: CharSequence?, b: Int, c: Int, d: Int) {}; override fun onTextChanged(a: CharSequence?, b: Int, c: Int, d: Int) {} })
+        }, LinearLayout.LayoutParams(dp(200f), ViewGroup.LayoutParams.WRAP_CONTENT))
+    }
+
+    private fun stepRow(label: String, value: () -> String, change: (Int) -> Unit): View {
+        val v = text(value(), 15f, INK, true).apply { gravity = Gravity.CENTER; minWidth = dp(96f) }
+        fun step(sym: String, d: Int) = button(sym, LINE, INK) { change(d); v.text = value() }.apply { minWidth = dp(44f); minimumWidth = dp(44f); minHeight = dp(40f); minimumHeight = dp(40f); setPadding(0, 0, 0, 0) }
+        return LinearLayout(this).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            addView(text(label, 14f, MUTE), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            addView(step("\u2212", -1), LinearLayout.LayoutParams(dp(44f), dp(40f))); addView(v); addView(step("+", 1), LinearLayout.LayoutParams(dp(44f), dp(40f)))
+        }
+    }
+
+    private fun copyAddr() {
+        val a = ip() ?: return toast("No Wi-Fi connection")
+        (getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("address", a)); toast("Copied $a")
+    }
+    private fun toast(t: String) = Toast.makeText(this, t, Toast.LENGTH_SHORT).show()
 
     private fun toggle() {
         val i = Intent(this, ServerService::class.java)
-        if (running()) { i.action = "stop"; startService(i) }
-        else { i.putExtra("name", "Butter Phone").putExtra("memMb", 400); if (Build.VERSION.SDK_INT >= 26) startForegroundService(i) else startService(i) }
-        getSharedPreferences("s", 0).edit().putBoolean("running", !running()).apply()
+        if (prefs.getBoolean("running", false)) { i.action = "stop"; startService(i); starting = false; stats = null }
+        else {
+            i.putExtra("name", prefs.getString("name", "Butter Host")).putExtra("memMb", conf("mem", if (tv) 250 else 400))
+                .putExtra("radius", conf("radius", if (tv) 4 else 6)).putExtra("max", conf("max", if (tv) 4 else 8)); starting = true
+            if (Build.VERSION.SDK_INT >= 26) startForegroundService(i) else startService(i)
+        }
         refresh()
     }
 
-    private fun refresh() {
-        val on = running()
-        status.text = if (on) "Server is running" else "Server is stopped"
-        val a = ip(); addr.text = if (a == null) "No Wi-Fi connection" else "Address  $a\nPort  19132"
-        btn.text = if (on) "Stop server" else "Start server"
-        val f = File(filesDir, "world/server.log")
-        logv.text = if (f.exists()) f.readLines().takeLast(14).joinToString("\n") else ""
+    private fun poll() {
+        thread {
+            val j = try { val c = URL("http://127.0.0.1:19133/stats").openConnection() as HttpURLConnection; c.connectTimeout = 600; c.readTimeout = 800
+                JSONObject(c.inputStream.bufferedReader().readText()) } catch (e: Exception) { null }
+            runOnUiThread { stats = j; if (j != null) starting = false; refresh() }
+        }
     }
 
-    private val tick = object : Runnable { override fun run() { refresh(); h.postDelayed(this, 2000) } }
+    private fun refresh() {
+        val on = stats != null; val want = prefs.getBoolean("running", false)
+        val (label, color) = when { on -> "Online" to GREEN; want || starting -> "Starting" to AMBER; else -> "Stopped" to MUTE }
+        pill.text = label; dot.background = round(color, 6f)
+        val a = ip(); addr.text = a ?: "No Wi-Fi"; port.text = if (a == null) "Connect this device to Wi-Fi first" else "Port 19132"
+        val max = stats?.optInt("max", conf("max", 8)) ?: conf("max", if (tv) 4 else 8)
+        pVal.text = (stats?.optInt("players", 0) ?: 0).toString(); pSub.text = "of $max players"
+        val cap = conf("mem", if (tv) 250 else 400); val rss = stats?.optDouble("rss_mb", 0.0) ?: 0.0
+        mVal.text = if (on) rss.toInt().toString() else "0"; mSub.text = "MB of $cap"; mBar.frac = (rss / cap).toFloat(); mBar.fill = if (rss > cap * 0.9) RED else BUTTER; mBar.invalidate()
+        val up = stats?.optInt("uptime_s", 0) ?: 0
+        uVal.text = if (on) "%d:%02d".format(up / 3600, up % 3600 / 60) else "0:00"; uSub.text = if (up >= 3600) "hours:min up" else "uptime"
+        btn.text = if (want || on) "Stop server" else "Start server"
+        val f = File(filesDir, "world/server.log"); if (logCard.visibility == View.VISIBLE) logv.text = if (f.exists()) f.readLines().takeLast(18).joinToString("\n") else ""
+    }
+
+    private val tick = object : Runnable { override fun run() { refresh(); poll(); h.postDelayed(this, 2000) } }
     override fun onResume() { super.onResume(); tick.run() }
     override fun onPause() { super.onPause(); h.removeCallbacks(tick) }
 }

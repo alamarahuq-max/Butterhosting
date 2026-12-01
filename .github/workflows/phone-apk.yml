@@ -21,6 +21,9 @@ jobs:
         run: |
           go get github.com/df-mc/dragonfly@latest
           go mod tidy
+          go doc -all github.com/df-mc/dragonfly/server Server | grep -nE "func \\(srv \\*Server\\) (Players|Player|PlayerCount|MaxPlayerCount|Accept|Listen)" || true
+          go doc github.com/df-mc/dragonfly/server/player Handler | grep -nE "HandleQuit|HandleJoin" || true
+          go doc github.com/df-mc/dragonfly/server/player NopHandler | head -3 || true
           L=../android/app/src/main/jniLibs
           # one server binary per phone CPU type, so the APK installs on 64-bit, 32-bit and emulator devices
           mkdir -p $L/arm64-v8a $L/armeabi-v7a $L/x86_64

@@ -108,6 +108,7 @@ class MainActivity : Activity() {
         scale = if (tv) 1.35f else 1f
         if (Build.VERSION.SDK_INT >= 33 && !tv) requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
 
+        if (tv) { buildTv(); return }
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(18f), dp(22f), dp(18f), dp(28f)) }
 
         // header
@@ -177,6 +178,68 @@ class MainActivity : Activity() {
         wrap.addView(sv, FrameLayout.LayoutParams(minOf(resources.displayMetrics.widthPixels, dp(760f)), ViewGroup.LayoutParams.MATCH_PARENT, Gravity.CENTER_HORIZONTAL))
         setContentView(wrap)
         btn.requestFocus()
+    }
+
+    /** Full-screen landscape dashboard for TVs: no scrolling, everything visible at once, graphs fill the free space. */
+    private fun buildTv() {
+        scale = 1.25f
+        val root = LinearLayout(this).apply { setBackgroundColor(BG); setPadding(dp(44f), dp(32f), dp(44f), dp(32f)) }
+        fun w(weight: Float, top: Float = 0f) = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, weight).apply { topMargin = dp(top) }
+        fun hv(weight: Float = 1f) = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, weight)
+        fun vh(weight: Float = 1f, top: Float = 0f) = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, weight).apply { topMargin = dp(top) }
+
+        // left: identity, address, controls
+        val left = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val head = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+        head.addView(text("Butter Host", 34f, BUTTER, true), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        val pillBox = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; background = round(CARD, 20f, LINE); setPadding(dp(14f), dp(8f), dp(16f), dp(8f)) }
+        dot = View(this).apply { background = round(MUTE, 6f) }; pillBox.addView(dot, LinearLayout.LayoutParams(dp(11f), dp(11f)).apply { rightMargin = dp(9f) })
+        pill = text("Stopped", 16f, INK, true); pillBox.addView(pill); head.addView(pillBox)
+        left.addView(head)
+        addr = text("", 46f, BUTTER, true); port = text("", 16f, MUTE)
+        val copy = button("Copy address", LINE, INK) { copyAddr() }
+        val ac = card(text("Join with Minecraft Bedrock", 15f, MUTE), addr, port)
+        (addr.layoutParams as? LinearLayout.LayoutParams)
+        ac.removeView(addr); ac.addView(addr, 1, lp(top = 10f)); ac.addView(copy, lp(top = 16f))
+        left.addView(ac, lp(top = 22f))
+        btn = button("Start server", BUTTER, Color.parseColor("#2B2113")) { toggle() }
+        btn.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 22f * scale); btn.minHeight = dp(72f); btn.minimumHeight = dp(72f)
+        left.addView(btn, lp(top = 16f))
+        left.addView(card(text("How friends join", 16f, INK, true),
+            text("On a phone on the same Wi-Fi: Minecraft, Play, Servers, Add Server. Type the address and port, then save.", 15f, MUTE).apply { setPadding(0, dp(8f), 0, 0) }), lp(top = 16f))
+        root.addView(left, hv(4f))
+
+        // right: big graphs on top, settings strip below
+        val right = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        pVal = text("0", 56f, INK, true); pSub = text("of 4 players", 16f, MUTE)
+        mVal = text("0", 56f, INK, true); mSub = text("MB of 250", 16f, MUTE); mBar = Graph(this); pGraph = Graph(this, true).apply { color = GREEN }
+        uVal = text("0:00", 34f, INK, true); uSub = text("uptime", 14f, MUTE)
+        fun gcard(title: String, v: TextView, sub: TextView, g: Graph): LinearLayout {
+            val top = LinearLayout(this).apply { gravity = Gravity.BOTTOM; setPadding(0, dp(6f), 0, dp(12f)) }
+            top.addView(v); top.addView(sub.apply { setPadding(dp(10f), 0, 0, dp(8f)) })
+            return card(text(title, 15f, MUTE), top, g.also { it.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f) })
+        }
+        val graphs = LinearLayout(this)
+        graphs.addView(gcard("Memory", mVal, mSub, mBar), hv(1f).apply { rightMargin = dp(8f) })
+        graphs.addView(gcard("Players", pVal, pSub, pGraph), hv(1f).apply { leftMargin = dp(8f) })
+        right.addView(graphs, vh(3f))
+        fun stat(label: String, value: View) = card(text(label, 14f, MUTE), value.also { (it.parent as? ViewGroup)?.removeView(it) })
+        fun stepCard(label: String, value: () -> String, change: (Int) -> Unit): LinearLayout {
+            val v = text(value(), 20f, INK, true).apply { gravity = Gravity.CENTER }
+            fun st(sym: String, d: Int) = button(sym, LINE, INK) { change(d); v.text = value() }.apply { minWidth = dp(52f); minimumWidth = dp(52f); setPadding(0, 0, 0, 0) }
+            val r = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+            r.addView(st("\u2212", -1), LinearLayout.LayoutParams(dp(52f), dp(48f))); r.addView(v, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)); r.addView(st("+", 1), LinearLayout.LayoutParams(dp(52f), dp(48f)))
+            return card(text(label, 14f, MUTE), r.also { it.setPadding(0, dp(10f), 0, 0) })
+        }
+        val strip = LinearLayout(this)
+        strip.addView(stat("Uptime", uVal), hv(1f).apply { rightMargin = dp(8f) })
+        strip.addView(stepCard("Memory limit", { "${conf("mem", 250)} MB" }, { d -> val c = memChoices(); val i = c.indexOf(conf("mem", 250)).coerceAtLeast(0); prefs.edit().putInt("mem", c[(i + d).coerceIn(0, c.size - 1)]).apply() }), hv(1.3f).apply { leftMargin = dp(8f); rightMargin = dp(8f) })
+        strip.addView(stepCard("View distance", { "${conf("radius", 4)} chunks" }, { d -> prefs.edit().putInt("radius", (conf("radius", 4) + d).coerceIn(3, 8)).apply() }), hv(1.3f).apply { leftMargin = dp(8f); rightMargin = dp(8f) })
+        strip.addView(stepCard("Max players", { "${conf("max", 4)}" }, { d -> prefs.edit().putInt("max", (conf("max", 4) + d).coerceIn(1, 10)).apply() }), hv(1.3f).apply { leftMargin = dp(8f) })
+        right.addView(strip, vh(1f, 16f).apply { height = ViewGroup.LayoutParams.WRAP_CONTENT; weight = 0f })
+        root.addView(right, hv(7f).apply { leftMargin = dp(32f) })
+        logv = text("", 11f, MUTE); logCard = card(logv).apply { visibility = View.GONE }
+        setContentView(root); btn.requestFocus()
     }
 
     private fun nameRow(): View = LinearLayout(this).apply {

@@ -31,9 +31,9 @@ import kotlin.concurrent.thread
 
 /** Dashboard for the phone / TV server: address, players, memory, uptime, start and stop, a few settings. Works with touch and a TV remote. */
 class MainActivity : Activity() {
-    private val BG = Color.parseColor("#17120D"); private val CARD = Color.parseColor("#211A13"); private val LINE = Color.parseColor("#352B20")
-    private val BUTTER = Color.parseColor("#FFD23F"); private val INK = Color.parseColor("#F6EEE0"); private val MUTE = Color.parseColor("#A69A88")
-    private val GREEN = Color.parseColor("#4ADE80"); private val AMBER = Color.parseColor("#FBA94C"); private val RED = Color.parseColor("#F87171")
+    private val BG = Color.parseColor("#0A0E1A"); private val CARD = Color.parseColor("#121A2E"); private val LINE = Color.parseColor("#1F2A47")
+    private val BUTTER = Color.parseColor("#5EEAD4"); private val INK = Color.parseColor("#EAF0FF"); private val MUTE = Color.parseColor("#8A97B8")
+    private val GREEN = Color.parseColor("#34D399"); private val AMBER = Color.parseColor("#FBBF24"); private val RED = Color.parseColor("#F87171")
 
     private val h = Handler(Looper.getMainLooper())
     private var tv = false
@@ -77,8 +77,8 @@ class MainActivity : Activity() {
 
     /** Live area graph: newest sample on the right, optional cap line, optional stepped look. */
     class Graph(c: Context, private val step: Boolean = false) : View(c) {
-        val data = ArrayList<Float>(); var top = 1f; var color = Color.parseColor("#FFD23F")
-        private val grid = Color.parseColor("#352B20")
+        val data = ArrayList<Float>(); var top = 1f; var color = Color.parseColor("#5EEAD4")
+        private val grid = Color.parseColor("#1F2A47")
         private val line = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { style = android.graphics.Paint.Style.STROKE; strokeWidth = 4f; strokeJoin = android.graphics.Paint.Join.ROUND }
         private val fill = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
         private val gp = android.graphics.Paint().apply { color = grid; strokeWidth = 2f }
@@ -131,7 +131,7 @@ class MainActivity : Activity() {
 
         // graphs
         pVal = text("0", 40f, INK, true); pSub = text("of 8 players", 13f, MUTE)
-        mVal = text("0", 40f, INK, true); mSub = text("MB of 400", 13f, MUTE); mBar = Graph(this); pGraph = Graph(this, true).apply { color = GREEN }
+        mVal = text("0", 40f, INK, true); mSub = text("MB of 400", 13f, MUTE); mBar = Graph(this); pGraph = Graph(this, true).apply { color = Color.parseColor("#A78BFA") }
         uVal = text("0:00", 22f, INK, true); uSub = text("uptime", 13f, MUTE)
         fun gcard(title: String, v: TextView, sub: TextView, g: Graph): LinearLayout {
             val top = LinearLayout(this).apply { gravity = Gravity.BOTTOM }
@@ -147,7 +147,7 @@ class MainActivity : Activity() {
         col.addView(up, lp(top = 12f))
 
         // start / stop
-        btn = button("Start server", BUTTER, Color.parseColor("#2B2113")) { toggle() }
+        btn = button("Start server", BUTTER, Color.parseColor("#04201C")) { toggle() }
         btn.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 18f * scale); btn.minHeight = dp(56f); btn.minimumHeight = dp(56f)
         col.addView(btn, lp(top = 14f))
 
@@ -202,7 +202,7 @@ class MainActivity : Activity() {
         (addr.layoutParams as? LinearLayout.LayoutParams)
         ac.removeView(addr); ac.addView(addr, 1, lp(top = 10f)); ac.addView(copy, lp(top = 16f))
         left.addView(ac, lp(top = 22f))
-        btn = button("Start server", BUTTER, Color.parseColor("#2B2113")) { toggle() }
+        btn = button("Start server", BUTTER, Color.parseColor("#04201C")) { toggle() }
         btn.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 22f * scale); btn.minHeight = dp(72f); btn.minimumHeight = dp(72f)
         left.addView(btn, lp(top = 16f))
         left.addView(card(text("How friends join", 16f, INK, true),
@@ -212,7 +212,7 @@ class MainActivity : Activity() {
         // right: big graphs on top, settings strip below
         val right = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         pVal = text("0", 56f, INK, true); pSub = text("of 4 players", 16f, MUTE)
-        mVal = text("0", 56f, INK, true); mSub = text("MB of 250", 16f, MUTE); mBar = Graph(this); pGraph = Graph(this, true).apply { color = GREEN }
+        mVal = text("0", 56f, INK, true); mSub = text("MB of 250", 16f, MUTE); mBar = Graph(this); pGraph = Graph(this, true).apply { color = Color.parseColor("#A78BFA") }
         uVal = text("0:00", 34f, INK, true); uSub = text("uptime", 14f, MUTE)
         fun gcard(title: String, v: TextView, sub: TextView, g: Graph): LinearLayout {
             val top = LinearLayout(this).apply { gravity = Gravity.BOTTOM; setPadding(0, dp(6f), 0, dp(12f)) }

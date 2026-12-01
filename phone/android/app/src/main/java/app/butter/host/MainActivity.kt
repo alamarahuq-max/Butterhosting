@@ -147,7 +147,7 @@ class MainActivity : Activity() {
         // log
         logv = text("", 11f, MUTE).apply { typeface = Typeface.MONOSPACE }
         logCard = card(logv).apply { visibility = View.GONE }
-        val logBtn = button("Show log", LINE, INK) { logCard.visibility = if (logCard.visibility == View.GONE) View.VISIBLE else View.GONE; (it as? Button)?.text = "Hide log".takeIf { logCard.visibility == View.VISIBLE } ?: "Show log" }
+        val logBtn = button("Show log", LINE, INK) {}
         logBtn.setOnClickListener { logCard.visibility = if (logCard.visibility == View.GONE) View.VISIBLE else View.GONE; logBtn.text = if (logCard.visibility == View.VISIBLE) "Hide log" else "Show log" }
         col.addView(logBtn, lp(top = 14f)); col.addView(logCard, lp(top = 8f))
 

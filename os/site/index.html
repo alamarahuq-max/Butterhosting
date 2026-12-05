@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Download ButterOS: a RAM-only operating system that turns an old PC into a Minecraft server.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%23FFD23F%27/%3E%3Ctext x=%2732%27 y=%2746%27 font-size=%2740%27 font-family=%27Georgia%27 font-weight=%27700%27 text-anchor=%27middle%27 fill=%27%231D1A3A%27%3EB%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:,">
 <title>ButterOS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -104,65 +104,60 @@ details{border-top:2px solid var(--ink)}details:last-of-type{border-bottom:2px s
 .stage::before{background:radial-gradient(closest-side,color-mix(in srgb,var(--butter) 70%,transparent),transparent)}
 .wm{font-size:clamp(64px,min(17vw,30svh),300px);line-height:.85;letter-spacing:-.02em}
 .ft{background:#1D1A3A;color:#FFF3C4}
-.mq{border-block:2px solid var(--ink);background:var(--butter);color:#1D1A3A;overflow:hidden;font-family:var(--display);font-size:22px}
-.mq div{display:flex;gap:48px;white-space:nowrap;padding:12px 0;width:max-content;animation:mq 30s linear infinite}
-@keyframes mq{to{transform:translateX(-50%)}}
-@media (prefers-reduced-motion:reduce){.mq div{animation:none}}
+.nav{display:flex;gap:22px;font-size:14.5px;margin-left:auto;margin-right:22px}.nav a{text-decoration:none}.nav a:hover{text-decoration:underline;text-underline-offset:5px}
+.stage{align-content:center;gap:14px}.stage::before{top:6%}
+.tag{position:static;justify-self:center;border-radius:14px;text-align:center}.tag b{justify-content:center}
+.tw{overflow-x:auto;border:2px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink);background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:14px 20px;vertical-align:top}
+thead th{background:var(--butter);color:#1D1A3A;font-family:var(--display);font-weight:400;font-size:19px;border-bottom:2px solid var(--ink)}
+tbody tr+tr{border-top:1px solid color-mix(in srgb,var(--ink) 22%,transparent)}tbody th{font:600 15px var(--sans);width:32%}td{color:var(--mute)}
+#wifi .note{max-width:68ch;margin-top:18px}#wifi code{font-family:var(--mono);color:var(--ink)}
+section{scroll-margin-top:12px}
+@media (max-width:560px){.nav{display:none}th,td{padding:12px 14px}}
 </style>
 </head><body style="padding-top:env(safe-area-inset-top,0px)">
 <div class="w">
 <header class="top"><a class="brand" href="#top">
-ButterOS</a><a class="btn sm b" href="https://github.com/alamarahuq-max/Butterhosting/releases/download/latest-iso/ButterOS.iso" rel="noopener">Download</a></header>
-<div class="mq" aria-hidden="true"><div><span>Runs in RAM</span><span>✦</span><span>Free forever</span><span>✦</span><span>Old PCs welcome</span><span>✦</span><span>Bedrock &amp; Java</span><span>✦</span><span>Runs in RAM</span><span>✦</span><span>Free forever</span><span>✦</span><span>Old PCs welcome</span><span>✦</span><span>Bedrock &amp; Java</span><span>✦</span><span>Runs in RAM</span><span>✦</span><span>Free forever</span><span>✦</span><span>Old PCs welcome</span><span>✦</span><span>Bedrock &amp; Java</span><span>✦</span><span>Runs in RAM</span><span>✦</span><span>Free forever</span><span>✦</span><span>Old PCs welcome</span><span>✦</span><span>Bedrock &amp; Java</span><span>✦</span></div></div>
+ButterOS</a><nav class="nav" aria-label="Page"><a href="#start">Install</a><a href="#wifi">Wi-Fi</a><a href="#app">App</a></nav><a class="btn sm b" href="https://github.com/alamarahuq-max/Butterhosting/releases/download/latest-iso/ButterOS.iso" rel="noopener">Download</a></header>
 <main id="top">
 <div class="hero">
  <div>
   <h1>Turn any old PC into a Minecraft server.</h1>
-  <p class="sub">ButterOS boots from a USB stick and runs entirely in RAM. Plug in a cable, open the address on screen, and press Create.</p>
-  <div class="cta"><a class="btn b" href="https://github.com/alamarahuq-max/Butterhosting/releases/download/latest-iso/ButterOS.iso" rel="noopener">Download ButterOS &nbsp;<span style="font-weight:500;opacity:.7">573 MB</span></a><a class="btn g" href="#app">No USB? Use the app</a></div>
+  <p class="sub">ButterOS boots from a USB stick and runs entirely in RAM. Connect by cable or Wi-Fi, open the address on screen, and press Create.</p>
+  <div class="cta"><a class="btn b" href="https://github.com/alamarahuq-max/Butterhosting/releases/download/latest-iso/ButterOS.iso" rel="noopener">Download ButterOS &nbsp;<span style="font-weight:500;opacity:.7">649 MB</span></a><a class="btn g" href="#app">No USB? Use the app</a></div>
   <p class="meta">Free · 64-bit PC · USB stick of 2 GB or more · <a href="https://github.com/alamarahuq-max/Butterhosting/releases/download/latest-iso/ButterOS.iso.sha256" rel="noopener">SHA-256</a></p>
  </div>
- <div class="stage"><svg class="mascot" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-label="Butta, the ButterOS mascot">
-<ellipse cx="80" cy="146" rx="46" ry="7" fill="#000" opacity=".18"/>
-<!-- legs -->
-<rect x="52" y="124" width="16" height="16" rx="5" fill="#F0B400"/><rect x="92" y="124" width="16" height="16" rx="5" fill="#F0B400"/>
-<!-- body: butter block -->
-<path d="M34 52 L52 34 H128 L112 52 Z" fill="#FFF0A8"/>
-<path d="M112 52 L128 34 V108 Q128 126 110 126 H112 Z" fill="#F0B400"/>
-<rect x="34" y="52" width="78" height="74" rx="12" fill="#FFD23F"/>
-<path d="M112 52 L128 34 V104 Q128 120 112 122 Z" fill="#F0B400"/>
-<!-- melt drip on top -->
-<path d="M34 56 Q34 46 44 46 H100 Q112 46 112 56 V60 Q104 60 104 68 Q104 76 98 76 Q92 76 92 68 Q92 60 84 60 H56 Q50 60 50 66 Q50 72 44 72 Q38 72 38 66 Q34 64 34 56Z" fill="#FFE46B"/>
-<!-- face -->
-<ellipse cx="58" cy="88" rx="7" ry="9" fill="#2B2113"/><ellipse cx="88" cy="88" rx="7" ry="9" fill="#2B2113"/>
-<circle cx="60.500" cy="84.500" r="2.600" fill="#fff"/><circle cx="90.500" cy="84.500" r="2.600" fill="#fff"/>
-<path d="M65 101 Q73 110 81 101" fill="none" stroke="#2B2113" stroke-width="3.500" stroke-linecap="round"/>
-<ellipse cx="47" cy="100" rx="6" ry="3.800" fill="#FF9B7A" opacity=".75"/><ellipse cx="99" cy="100" rx="6" ry="3.800" fill="#FF9B7A" opacity=".75"/>
-<!-- arms -->
-<path d="M34 92 Q22 94 20 106" fill="none" stroke="#F0B400" stroke-width="9" stroke-linecap="round"/>
-<path d="M126 84 Q142 70 144 54" fill="none" stroke="#F0B400" stroke-width="9" stroke-linecap="round"/>
-<!-- antenna with network dot -->
-<path d="M80 34 V20" stroke="#2B2113" stroke-width="3.500" stroke-linecap="round"/><circle cx="80" cy="15" r="7" fill="#6CC6F5"/><circle cx="77.500" cy="12.500" r="2" fill="#fff"/>
-</svg>
+ <div class="stage"><svg class="mascot" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 308" role="img" aria-label="Butta, a butter-yellow axolotl sitting on a small server"><ellipse cx="160" cy="291" rx="104" ry="10" fill="#000" opacity=".16"/><path d="M206 204C262 196 292 170 280 132C312 160 314 214 262 232C244 240 220 238 204 232Z" fill="#FFC21F" stroke="#1D1A3A" stroke-width="5" stroke-linejoin="round"/><g><path d="M92 100Q62 94 44 66" fill="none" stroke="#1D1A3A" stroke-width="19" stroke-linecap="round"/><path d="M92 100Q62 94 44 66" fill="none" stroke="#8B6CF0" stroke-width="12" stroke-linecap="round"/><circle cx="45" cy="68" r="3" fill="#C9B8FF"/><path d="M88 124Q56 128 32 116" fill="none" stroke="#1D1A3A" stroke-width="19" stroke-linecap="round"/><path d="M88 124Q56 128 32 116" fill="none" stroke="#8B6CF0" stroke-width="12" stroke-linecap="round"/><circle cx="34" cy="117" r="3" fill="#C9B8FF"/><path d="M94 146Q70 160 52 166" fill="none" stroke="#1D1A3A" stroke-width="19" stroke-linecap="round"/><path d="M94 146Q70 160 52 166" fill="none" stroke="#8B6CF0" stroke-width="12" stroke-linecap="round"/><circle cx="54" cy="165" r="3" fill="#C9B8FF"/></g><g transform="matrix(-1 0 0 1 320 0)"><path d="M92 100Q62 94 44 66" fill="none" stroke="#1D1A3A" stroke-width="19" stroke-linecap="round"/><path d="M92 100Q62 94 44 66" fill="none" stroke="#8B6CF0" stroke-width="12" stroke-linecap="round"/><circle cx="45" cy="68" r="3" fill="#C9B8FF"/><path d="M88 124Q56 128 32 116" fill="none" stroke="#1D1A3A" stroke-width="19" stroke-linecap="round"/><path d="M88 124Q56 128 32 116" fill="none" stroke="#8B6CF0" stroke-width="12" stroke-linecap="round"/><circle cx="34" cy="117" r="3" fill="#C9B8FF"/><path d="M94 146Q70 160 52 166" fill="none" stroke="#1D1A3A" stroke-width="19" stroke-linecap="round"/><path d="M94 146Q70 160 52 166" fill="none" stroke="#8B6CF0" stroke-width="12" stroke-linecap="round"/><circle cx="54" cy="165" r="3" fill="#C9B8FF"/></g><path d="M108 168C100 196 104 222 118 236H202C216 222 220 196 212 168Z" fill="#FFD23F" stroke="#1D1A3A" stroke-width="5" stroke-linejoin="round"/><path d="M134 182C128 204 130 224 138 236H182C190 224 192 204 186 182Z" fill="#FFF1B0"/><path d="M160 52C226 52 252 88 252 126C252 170 214 192 160 192C106 192 68 170 68 126C68 88 94 52 160 52Z" fill="#FFD23F" stroke="#1D1A3A" stroke-width="5"/><path d="M96 92C108 72 130 64 150 64" fill="none" stroke="#FFF1B0" stroke-width="10" stroke-linecap="round"/><ellipse cx="114" cy="124" rx="15" ry="18" fill="#1D1A3A"/><ellipse cx="206" cy="124" rx="15" ry="18" fill="#1D1A3A"/><circle cx="120" cy="116" r="6" fill="#fff"/><circle cx="212" cy="116" r="6" fill="#fff"/><circle cx="109" cy="133" r="2.6" fill="#fff"/><circle cx="201" cy="133" r="2.6" fill="#fff"/><ellipse cx="94" cy="153" rx="13" ry="8" fill="#FF8D7E" opacity=".85"/><ellipse cx="226" cy="153" rx="13" ry="8" fill="#FF8D7E" opacity=".85"/><path d="M138 149Q160 150 182 149Q179 174 160 174Q141 174 138 149Z" fill="#1D1A3A" stroke="#1D1A3A" stroke-width="4" stroke-linejoin="round"/><path d="M148 167Q160 158 172 167Q167 172 160 172Q153 172 148 167Z" fill="#FF8D7E"/><rect x="78" y="228" width="164" height="60" rx="14" fill="#2D2860" stroke="#1D1A3A" stroke-width="5"/><path d="M96 250H168M96 267H146" stroke="#7F78C4" stroke-width="6" stroke-linecap="round"/><circle cx="196" cy="258" r="6" fill="#4FE0B0"/><circle cx="217" cy="258" r="6" fill="#FFD23F"/><g fill="#FFD23F" stroke="#1D1A3A" stroke-width="5" stroke-linejoin="round"><path d="M100 230C96 214 106 204 119 204C133 204 141 215 137 230C137 242 129 242 126 234C124 244 113 244 111 234C108 242 100 241 100 230Z"/><path d="M220 230C224 214 214 204 201 204C187 204 179 215 183 230C183 242 191 242 194 234C196 244 207 244 209 234C212 242 220 241 220 230Z"/></g></svg>
 <div class="tag"><b><span class="dot"></span>survival is online</b>192.168.1.20:25565<br><span style="opacity:.6">example</span></div></div>
 </div>
 
 <section id="start"><h2>Up and running in four steps</h2><p class="lead">No installer, no setup on the PC itself. Everything after booting happens in a web page on your phone or laptop.</p>
 <ol class="steps">
- <li><b>Download the ISO</b><span>One file, 573 MB. Check it against the SHA-256 if you like.</span></li>
+ <li><b>Download the ISO</b><span>One file, 649 MB. Check it against the SHA-256 if you like.</span></li>
  <li><b>Write it to a USB stick</b><span>Open balenaEtcher or Rufus, pick ButterOS.iso, and flash.</span></li>
- <li><b>Boot the PC from it</b><span>Plug in a network cable, then press F12, F10 or Esc at power-on and choose the USB.</span></li>
+ <li><b>Boot the PC from it</b><span>Plug in a network cable or your Wi-Fi adapter, then press F12, F10 or Esc at power-on and choose the USB.</span></li>
  <li><b>Open the address on screen</b><span>The setup wizard walks you through your first world.</span></li>
 </ol></section>
 
 <section><h2>Built for old hardware</h2><p class="lead">Small, quiet and out of the way, so the RAM goes to your server.</p>
 <div class="bento">
  <div class="t big"><h3>Runs from RAM</h3><p>Nothing is installed. Pull the stick and the PC is back to how it was.</p><div class="chips"><i>4 GB RAM or more</i><i>No install</i></div></div>
- <div class="t s3"><h3>Cable just works</h3><p>Network cables connect by themselves. For Wi-Fi, pick your network once on the web page and it reconnects every start. Common Realtek and Intel network chips are included.</p></div>
+ <div class="t s3"><h3>Cable or Wi-Fi</h3><p>Cables connect by themselves. Pick your Wi-Fi once. With a storage drive labelled BUTTER, it is remembered after a restart.</p></div>
  <div class="t s2"><h3>Java and Bedrock</h3><p>Paper, Vanilla, Fabric and Forge, from old versions to the newest.</p></div>
  <div class="t s2"><h3>Friends anywhere</h3><p>Turn on the internet link and share one address.</p></div>
  <div class="t s2"><h3>Manage from a phone</h3><p>Console, players, files, backups and settings in one page.</p></div>
 </div></section>
+
+<section id="wifi"><h2>Wi-Fi drivers on board</h2><p class="lead">ButterOS uses the Linux 6.18 kernel and the full linux-firmware collection, the same sources the big distros build from.</p>
+<div class="tw"><table><thead><tr><th scope="col">Your chip</th><th scope="col">What you get</th></tr></thead><tbody>
+<tr><th scope="row">Intel</th><td>Built-in laptop and desktop cards, old Centrino to Wi-Fi 7</td></tr>
+<tr><th scope="row">Realtek</th><td>PCIe cards and USB sticks, including RTL8188, 8192, 8812AU, 8821AU, 8822BU and 8852BU</td></tr>
+<tr><th scope="row">MediaTek and Ralink</th><td>Most USB and PCIe adapters</td></tr>
+<tr><th scope="row">Qualcomm Atheros</th><td>ath9k, ath10k, ath11k and ath12k families</td></tr>
+<tr><th scope="row">AIC8800 sticks</th><td>Extra driver added for these cheap Wi-Fi 6 adapters</td></tr>
+<tr><th scope="row">Broadcom</th><td>Chips with open drivers work. Some older laptop chips need closed firmware that cannot be shipped.</td></tr>
+</tbody></table></div>
+<p class="note">No driver list covers every adapter ever made. If yours does not show up, log in on the PC (Alt+F2), run <code>butter-net doctor</code>, and send a photo of the output. A cable or phone USB tethering gets you online meanwhile.</p></section>
 
 <section id="app"><div class="app"><div><h2>No USB? Run the app.</h2><p class="lead">The Butter app does the same job on the PC you already use. It installs Docker for you and opens the same dashboard.</p></div>
 <div><div class="tabs" role="tablist" aria-label="Operating system"><button role="tab" id="tl" aria-selected="true">Linux and macOS</button><button role="tab" id="tw" aria-selected="false">Windows</button></div>
@@ -171,7 +166,7 @@ ButterOS</a><a class="btn sm b" href="https://github.com/alamarahuq-max/Butterho
 
 <section><h2>Questions</h2>
 <details><summary>Does it work over Ethernet?</summary><p>Yes. Plug the cable in before you boot, or any time after. ButterOS finds the network card, asks your router for an address and shows it on screen.</p></details>
-<details><summary>How do I use Wi-Fi?</summary><p>Plug in a USB Wi-Fi adapter, open the Network page in the dashboard, choose your network and type the password once. It reconnects by itself on every start.</p></details>
+<details><summary>How do I use Wi-Fi?</summary><p>Use the built-in card or plug in a USB adapter, open the Network page in the dashboard, choose your network and type the password. WPA2 and WPA3 both work. A storage drive labelled BUTTER keeps it after a restart. If the PC has no network yet, log in on it with Alt+F2 and run butter-wifi.</p></details>
 <details><summary>How much RAM do I need?</summary><p>The system itself uses under 1 GB. Plan on about 1.5 GB more for each Java server, so 4 GB is a comfortable minimum.</p></details>
 <details><summary>Can I dual boot instead of using a USB?</summary><p>There is a helper script for Linux and a PowerShell script for Windows in the release. They are new, so keep a USB stick as the fallback.</p></details>
 </section>

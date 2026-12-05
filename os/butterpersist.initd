@@ -15,8 +15,9 @@ start() {
   dev="$(blkid -L BUTTER 2>/dev/null || true)"
   if [ -n "$dev" ] && mount "$dev" /media/butter 2>/dev/null; then
     mkdir -p /media/butter/docker /media/butter/butter-backup
-    printf '{"data-root":"/media/butter/docker"}\n' > /etc/docker/daemon.json
+    printf '{"data-root":"/media/butter/docker","features":{"containerd-snapshotter":false}}\n' > /etc/docker/daemon.json
     echo "$dev" > /run/butter-persist
+    [ -f /media/butter/wifi.conf ] && mkdir -p /etc/wpa_supplicant && cp -p /media/butter/wifi.conf /etc/wpa_supplicant/wpa_supplicant.conf
   else
     rm -f /run/butter-persist
     mkdir -p /media/butter/butter-backup    # lands in RAM; the menu warns that nothing is saved

@@ -8,6 +8,8 @@ A small RAM-only Linux (Alpine + Docker) that does one thing: host Minecraft ser
 - **Backup node:** takes over the site's servers if the main server is down, then hands them back. Needs the private registry repo, a token and the same `SESSION_SECRET` as the main server (see `hosting-api/README.md`).
 - **Storage:** label an ext4 partition `BUTTER` to keep images and worlds across reboots. Without it everything is in RAM and is lost at power off.
 
+- **Wi-Fi:** Linux 6.18 (Alpine 3.24) with all of linux-firmware, an extra AIC8800 driver, USB mode switching, WPA2/WPA3. Do not add `linux-firmware-*` packages to the image (it hides the full firmware set). `butter-net doctor` prints a hardware report.
+
 Built and tested by CI (`.github/workflows/build-iso.yml`): the ISO is booted in a VM, a Java server is created and pinged, and the installer is run. The latest results are in the `ci-shots` branch (`e2e/results.md`).
 
 ## Dual-boot (no partition)

@@ -19,12 +19,15 @@ scan)
   printf ']}\n';;
 join)
   [ -n "$IF" ] || { echo '{"ok":false,"error":"No Wi-Fi adapter found."}'; exit 0; }
+  # hold the background daemon off, or it starts a second wpa_supplicant while we are joining and both fail
+  : > /run/butter-join.lock; trap 'rm -f /run/butter-join.lock' EXIT; trap 'exit 1' INT TERM
   /usr/lib/butter/wifi-save "$2" "$3" || { echo '{"ok":false,"error":"Could not save the network."}'; exit 0; }
   [ -f /run/butter-persist ] && cp -p $CONF /media/butter/wifi.conf 2>/dev/null   # survives reboots when there is a BUTTER volume
   [ -s "/run/wpa.$IF.pid" ] && kill "$(cat /run/wpa.$IF.pid)" 2>/dev/null; [ -s "/run/udhcpc.$IF.pid" ] && kill "$(cat /run/udhcpc.$IF.pid)" 2>/dev/null
+  pkill -f "wpa_supplicant.* -i $IF " 2>/dev/null
   rm -f "/run/wpa.$IF.pid" "/run/udhcpc.$IF.pid"; sleep 1
   mkdir -p /run/wpa_supplicant; wpa_supplicant -B -D nl80211,wext -i "$IF" -c "$CONF" -P "/run/wpa.$IF.pid" >/dev/null 2>&1
-  i=0; while [ $i -lt 20 ]; do iw dev "$IF" link 2>/dev/null | grep -q '^Connected' && break; sleep 1; i=$((i+1)); done
+  i=0; while [ $i -lt 35 ]; do iw dev "$IF" link 2>/dev/null | grep -q '^Connected' && break; sleep 1; i=$((i+1)); done
   iw dev "$IF" link 2>/dev/null | grep -q '^Connected' || { echo '{"ok":false,"error":"Could not connect. Check the password and try again."}'; exit 0; }
   udhcpc -i "$IF" -b -t 6 -T 3 -S -p "/run/udhcpc.$IF.pid" >/dev/null 2>&1
   i=0; while [ $i -lt 15 ]; do ip -4 addr show "$IF" | grep -q inet && break; sleep 1; i=$((i+1)); done

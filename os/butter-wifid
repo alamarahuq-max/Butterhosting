@@ -3,7 +3,7 @@
 #  1. loads drivers for any USB/PCI device that appeared (Wi-Fi adapters included),
 #  2. brings every cable port up and asks DHCP for an address when a cable is plugged in,
 #  3. joins the saved Wi-Fi network (wpa_supplicant) and asks DHCP once it is associated.
-LOG=/var/log/butter-wifid.log; SEEN=/run/butter-wifi.seen; : > "$SEEN"
+LOG=/var/log/butter-wifid.log; SEEN=/run/butter-wifi.seen; : > "$SEEN"; rm -f /run/butter-join.lock
 CONF=/etc/wpa_supplicant/wpa_supplicant.conf
 log() { echo "$(date +%T) $*" >> "$LOG"; }
 alive() { [ -s "$1" ] && kill -0 "$(cat "$1")" 2>/dev/null; }
@@ -45,6 +45,7 @@ while :; do
     ip link set "$i" up 2>/dev/null
     if [ -d "$n/wireless" ] || [ -d "$n/phy80211" ]; then
       if ! grep -qxF "iface:$i" "$SEEN" 2>/dev/null; then echo "iface:$i" >> "$SEEN"; log "wifi adapter ready: $i"; echo "$i" > /run/butter-wifi.new; fi
+      [ -f /run/butter-join.lock ] && continue   # butter-net is joining right now
       grep -q 'network={' "$CONF" 2>/dev/null || continue
       alive "/run/wpa.$i.pid" || { log "joining saved Wi-Fi on $i"; mkdir -p /run/wpa_supplicant; wpa_supplicant -B -D nl80211,wext -i "$i" -c "$CONF" -P "/run/wpa.$i.pid" >/dev/null 2>&1; }
       iw dev "$i" link 2>/dev/null | grep -q '^Connected' && dhcp "$i"

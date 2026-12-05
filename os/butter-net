@@ -20,14 +20,22 @@ scan)
 join)
   [ -n "$IF" ] || { echo '{"ok":false,"error":"No Wi-Fi adapter found."}'; exit 0; }
   /usr/lib/butter/wifi-save "$2" "$3" || { echo '{"ok":false,"error":"Could not save the network."}'; exit 0; }
+  [ -f /run/butter-persist ] && cp -p $CONF /media/butter/wifi.conf 2>/dev/null   # survives reboots when there is a BUTTER volume
   [ -s "/run/wpa.$IF.pid" ] && kill "$(cat /run/wpa.$IF.pid)" 2>/dev/null; [ -s "/run/udhcpc.$IF.pid" ] && kill "$(cat /run/udhcpc.$IF.pid)" 2>/dev/null
   rm -f "/run/wpa.$IF.pid" "/run/udhcpc.$IF.pid"; sleep 1
-  mkdir -p /run/wpa_supplicant; wpa_supplicant -B -i "$IF" -c "$CONF" -P "/run/wpa.$IF.pid" >/dev/null 2>&1
+  mkdir -p /run/wpa_supplicant; wpa_supplicant -B -D nl80211,wext -i "$IF" -c "$CONF" -P "/run/wpa.$IF.pid" >/dev/null 2>&1
   i=0; while [ $i -lt 20 ]; do iw dev "$IF" link 2>/dev/null | grep -q '^Connected' && break; sleep 1; i=$((i+1)); done
   iw dev "$IF" link 2>/dev/null | grep -q '^Connected' || { echo '{"ok":false,"error":"Could not connect. Check the password and try again."}'; exit 0; }
   udhcpc -i "$IF" -b -t 6 -T 3 -S -p "/run/udhcpc.$IF.pid" >/dev/null 2>&1
   i=0; while [ $i -lt 15 ]; do ip -4 addr show "$IF" | grep -q inet && break; sleep 1; i=$((i+1)); done
   ip -4 addr show "$IF" | grep -q inet && echo '{"ok":true}' || echo '{"ok":false,"error":"Joined the network but got no address from it."}';;
-forget) rm -f $CONF; [ -n "$IF" ] && { [ -s "/run/wpa.$IF.pid" ] && kill "$(cat /run/wpa.$IF.pid)" 2>/dev/null; rm -f "/run/wpa.$IF.pid"; }; echo '{"ok":true}';;
-*) echo "usage: butter-net status|scan|join SSID [PASSWORD]|forget" >&2; exit 1;;
+forget) rm -f $CONF /media/butter/wifi.conf; [ -n "$IF" ] && { [ -s "/run/wpa.$IF.pid" ] && kill "$(cat /run/wpa.$IF.pid)" 2>/dev/null; rm -f "/run/wpa.$IF.pid"; }; echo '{"ok":true}';;
+doctor)
+  echo "== kernel $(uname -r)"; echo "== USB devices"; lsusb 2>/dev/null; echo "== network and wireless PCI devices"; lspci -nnk 2>/dev/null | grep -A3 -i -E 'network|wireless|ethernet'
+  echo "== interfaces"; ip -br link 2>/dev/null || ip link; iw dev 2>/dev/null
+  echo "== radio blocks"; for r in /sys/class/rfkill/*; do [ -d "$r" ] && echo "$(cat "$r/name") soft=$(cat "$r/soft") hard=$(cat "$r/hard")"; done
+  echo "== firmware files visible: $(find -L /lib/firmware -type f 2>/dev/null | wc -l)"
+  echo "== driver messages"; dmesg | grep -i -E 'firmware|wlan|wifi|wl[a-z0-9]+:|iwlwifi|rtw|rtl8|ath[0-9]|mt7|brcm|b43|aic' | tail -40
+  echo "== ButterOS network log"; tail -20 /var/log/butter-wifid.log 2>/dev/null;;
+*) echo "usage: butter-net status|scan|join SSID [PASSWORD]|forget|doctor" >&2; exit 1;;
 esac

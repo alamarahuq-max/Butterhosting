@@ -1,0 +1,16 @@
+#!/bin/sh
+# /lib/firmware becomes a directory of links to: the full firmware set in the modloop, plus files already there, plus our extras.
+# Alpine only links the modloop set when /lib/firmware is empty, so we do it ourselves and never depend on that.
+SRC=${FW_SRC:-/lib/modules/firmware}; DST=${FW_DST:-/lib/firmware}; EXTRA=${FW_EXTRA:-/usr/lib/butter/extrafw}
+[ -d "$SRC" ] || exit 0
+[ -L "$DST" ] && rm -f "$DST"
+mkdir -p "$DST"
+for d in "$SRC" "$EXTRA"; do
+  for f in "$d"/*; do
+    [ -e "$f" ] || continue; t="$DST/${f##*/}"
+    if [ ! -e "$t" ] && [ ! -L "$t" ]; then ln -s "$f" "$t"
+    elif [ -d "$t" ] && [ ! -L "$t" ] && [ -d "$f" ]; then cp -rsn "$f"/. "$t"/ 2>/dev/null
+    fi
+  done
+done
+exit 0

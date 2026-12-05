@@ -3,8 +3,8 @@ on:
   workflow_dispatch:
     inputs:
       alpine:
-        description: "Alpine release (e.g. 3.22)"
-        default: "3.22"
+        description: "Alpine release (e.g. 3.24)"
+        default: "3.24"
 permissions:
   contents: write
 jobs:
@@ -18,10 +18,10 @@ jobs:
           set -o pipefail
           mkdir -p out
           docker run --rm --privileged \
-            -e ALPINE_BRANCH=${{ github.event.inputs.alpine || '3.22' }} \
+            -e ALPINE_BRANCH=${{ github.event.inputs.alpine || '3.24' }} \
             -e SRC=/src -e OUT=/work/out \
             -v "$PWD":/src:ro -v "$PWD/out":/work/out \
-            alpine:${{ github.event.inputs.alpine || '3.22' }} sh /src/os/build/in-container.sh 2>&1 | tee build.log
+            alpine:${{ github.event.inputs.alpine || '3.24' }} sh /src/os/build/in-container.sh 2>&1 | tee build.log
       - name: Test boot in QEMU (BIOS and UEFI) and take screenshots
         if: always()
         run: |
@@ -81,8 +81,10 @@ jobs:
         run: |
           git config --global user.name "butter-ci"; git config --global user.email "ci@users.noreply.github.com"
           if [ -f out/ButterOS.iso ]; then
-            gh release delete latest-iso -y --cleanup-tag 2>/dev/null || true
-            gh release create latest-iso $(ls out/ButterOS.iso out/ButterOS.iso.sha256 out/butter-grubx64.efi out/butter-dualboot-linux.sh out/install-windows.ps1 2>/dev/null) --title "ButterOS ISO (latest build)" --notes "Built by GitHub Actions run ${{ github.run_id }}. Flash with balenaEtcher or Rufus (DD mode)."
+            # only main replaces the public download; branch builds get their own release
+            if [ "$GITHUB_REF_NAME" = main ]; then TAG=latest-iso; EXTRA=""; else TAG=butteros-wifi; EXTRA="--prerelease"; fi
+            gh release delete $TAG -y --cleanup-tag 2>/dev/null || true
+            gh release create $TAG --target "$GITHUB_SHA" $EXTRA $(ls out/ButterOS.iso out/ButterOS.iso.sha256 out/butter-grubx64.efi out/butter-dualboot-linux.sh out/install-windows.ps1 2>/dev/null) --title "ButterOS ISO ($TAG)" --notes "Built by GitHub Actions run ${{ github.run_id }}. Flash with balenaEtcher or Rufus (DD mode)."
           fi
           d=$(mktemp -d); cp -r shots "$d/" 2>/dev/null || true; cp -r e2e "$d/" 2>/dev/null || true; cp e2e.log "$d/" 2>/dev/null || true; cp build.log "$d/" 2>/dev/null || true; cp -r out/diag "$d/" 2>/dev/null || true
           cd "$d"; git init -q -b ci-shots; git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"

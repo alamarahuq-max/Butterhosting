@@ -1,11 +1,25 @@
 #!/bin/sh
-# Loads the out-of-tree RTL8188EU driver when such an adapter is plugged in and the kernel has no driver for it.
+# Loads the extra drivers (not part of the Alpine kernel) when a matching adapter is plugged in.
+D=${EXTRA_DIR:-/usr/lib/butter/extra}
 modprobe cfg80211 2>/dev/null
-K=/usr/lib/butter/8188eu.ko; [ -f "$K" ] || exit 0
-grep -q '^8188eu ' /proc/modules 2>/dev/null && exit 0
-# if the kernel's own driver (rtl8xxxu) already took the adapter, leave it alone: two drivers fighting over one adapter makes it drop off the bus
-ls /sys/bus/usb/drivers/rtl8xxxu/ 2>/dev/null | grep -q '^[0-9]' && exit 0
-ls /sys/class/net/*/wireless -d 2>/dev/null | grep -q . && exit 0
-# the module only binds to its own USB ids, so loading it is harmless when nothing matches
-insmod "$K" 2>/dev/null
+loaded() { grep -q "^$1 " /proc/modules 2>/dev/null; }
+matches() { # module-file: does any plugged USB device match one of its ids?
+  MA=$(cat /sys/bus/usb/devices/*/modalias /sys/bus/usb/devices/*/*/modalias 2>/dev/null)
+  for al in $(modinfo -F alias "$1" 2>/dev/null | grep '^usb:'); do for m in $MA; do case "$m" in $al) return 0;; esac; done; done
+  return 1
+}
+# AIC8800: loader first, then the Wi-Fi driver
+if [ -f "$D/aic8800_fdrv.ko" ] && ! loaded aic8800_fdrv && { matches "$D/aic_load_fw.ko" || matches "$D/aic8800_fdrv.ko"; }; then
+  modprobe rfkill 2>/dev/null; modprobe usbcore 2>/dev/null
+  loaded aic_load_fw || insmod "$D/aic_load_fw.ko" aic_fw_path=/lib/firmware
+  insmod "$D/aic8800_fdrv.ko"
+fi
+# RTL8188EU: the kernel driver (rtl8xxxu) goes first. If after 30 s there is still no Wi-Fi interface, try the second driver once.
+if [ -f "$D/8188eu.ko" ] && ! loaded 8188eu && matches "$D/8188eu.ko" && ! ls -d /sys/class/net/*/wireless >/dev/null 2>&1; then
+  S=/run/butter-8188.since; now=$(cut -d. -f1 /proc/uptime)
+  [ -f $S ] || echo "$now" > $S
+  if [ $((now - $(cat $S))) -ge 30 ] && [ ! -f /run/butter-8188.tried ]; then
+    : > /run/butter-8188.tried; rmmod rtl8xxxu 2>/dev/null; insmod "$D/8188eu.ko"
+  fi
+fi
 exit 0

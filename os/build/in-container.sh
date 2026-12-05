@@ -68,7 +68,7 @@ sh "$SRC/os/build/patch-init.sh"
 
 echo "== mkimage"
 chown -R build /work/out
-su build -c "cd /home/build/aports/scripts && BUTTER_SRC=$SRC BUTTER_APKS_FILE=/home/build/butter-apks.txt \
+su build -c "cd /home/build/aports/scripts && BUTTER_SRC=$SRC BUTTER_CHANNEL=${BUTTER_CHANNEL:-latest-iso} BUTTER_APKS_FILE=/home/build/butter-apks.txt \
   sh mkimage.sh --tag butteros --outdir $OUT --arch x86_64 \
   --repository https://dl-cdn.alpinelinux.org/alpine/v${ALPINE_BRANCH}/main \
   --repository https://dl-cdn.alpinelinux.org/alpine/v${ALPINE_BRANCH}/community \

@@ -72,7 +72,7 @@ const addrHtml = (s) => { const a = addrList(s); if (!a.length) return `<p class
     (s.type === "java" && s.bedrock_port ? `<p class="k">Phones &amp; consoles (Bedrock): add server <b>${esc(B.S.ip)}</b> port <b>${s.bedrock_port}</b></p>` : ""); };
 const wrapMem = () => B.S ? B.S.mem : { total: 1, avail: 0, os: 0, servers: 0, worlds: 0 };
 
-/* ---------- theme and cursors ---------- */
+/* ---------- theme ---------- */
 B.THEMES = [["butter", "Dark butter", "Warm indigo and butter yellow"], ["daylight", "Daylight", "Light and calm"], ["swamp", "Swamp", "Deep green, fern accents"]];
 B.theme = () => document.documentElement.dataset.theme || "butter";
 B.setTheme = (t, save) => {
@@ -81,7 +81,6 @@ B.setTheme = (t, save) => {
   const n = (B.THEMES.find((x) => x[0] === t) || [])[1]; if ($("#themename")) $("#themename").textContent = n;
   if (save) api("a=setconfig", { theme: t });
 };
-B.setDino = (on) => { document.documentElement.classList.toggle("dino", on); try { localStorage.setItem("bt-dino", on ? "1" : "0"); } catch (e) {} };
 
 /* ---------- router ---------- */
 function parseHash() { const h = (location.hash || "#overview").slice(1).split("/"); return { p: h[0] || "overview", n: h[1] || "", t: h[2] || "overview" }; }

@@ -1,11 +1,11 @@
 #!/bin/sh
-# ButterOS dual-boot for Linux: no new partition. ButterOS is one file (about 500 MB) on a disk you already have, plus a boot menu entry.
+# ButterOS dual-boot for Linux: no new partition. ButterOS is one file (about 650 MB) on a disk you already have, plus a boot menu entry.
 #   sudo sh butter-dualboot-linux.sh                 download the ISO and add "ButterOS" to the GRUB menu
 #   sudo sh butter-dualboot-linux.sh --iso ButterOS.iso     use an ISO you already downloaded
 #   sudo sh butter-dualboot-linux.sh --remove         take it out again (deletes the files, regenerates the menu)
 # Needs: GRUB as the boot menu, the ISO on ext4 or xfs (not LVM, not encrypted), Secure Boot off.
 set -eu
-ISO_URL="${BUTTER_ISO_URL:-https://github.com/alamarahuq-max/Butterhosting/releases/latest/download/ButterOS.iso}"
+ISO_URL="${BUTTER_ISO_URL:-https://github.com/alamarahuq-max/Butterhosting/releases/download/latest-iso/ButterOS.iso}"
 ROOT=""; ISO=""; REMOVE=0; NOUPDATE=0; FORCE=0
 while [ $# -gt 0 ]; do case "$1" in
   --iso) ISO=$2; shift;; --root) ROOT=$2; shift;; --remove) REMOVE=1;; --no-update) NOUPDATE=1;; --force) FORCE=1;;

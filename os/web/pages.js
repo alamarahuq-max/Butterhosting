@@ -154,15 +154,14 @@ let CO = null;
 P.settings = {
   async show() {
     const [cfg, co, dk, hi] = await Promise.all([B.loadCfg(), api("a=commercial"), api("a=docker"), B.loadHI()]); CO = co.ok ? co : { state: "off" }; B.DK = dk.ok ? dk : null;
-    const c = cfg || {}, th = B.theme(), dino = document.documentElement.classList.contains("dino"), ccfg = c.commercial || {};
+    const c = cfg || {}, th = B.theme(), ccfg = c.commercial || {};
     B.setView(`<div class="grid g2s">
 <div class="stack">
 <section class="card"><h3>${ic("nest")}This machine</h3><label class="fld">Machine name<input id="s-name" value="${esc(c.machine_name || "")}" maxlength="40" placeholder="butter-box"></label><div class="row" style="margin-top:10px"><button class="btn p" data-do="saveName">${ic("save")}Save name</button></div></section>
 <section class="card"><h3>${ic("egg")}Defaults for new servers</h3><div class="fld">Software</div><div class="seg" role="radiogroup" aria-label="Default software">${["paper", "vanilla", "fabric", "forge"].map((f) => `<label><input type="radio" name="s-fl" value="${f}" ${(c.default_flavor || "paper") === f ? "checked" : ""}><span>${flavName[f]}</span></label>`).join("")}</div>
 <label class="fld">Memory <output id="s-memv" class="k">${gb(c.default_mem || 1536)}</output><input id="s-mem" type="range" min="1024" max="${Math.min(16384, B.coMaxRam())}" step="256" value="${c.default_mem || 1536}" data-out="s-memv" data-fmt="gb"></label>
 <div style="margin-top:10px">${sw({ attrs: 'id="s-share"', on: c.share_default === "internet", label: "Free internet link by default", hint: "New Java servers get a join link that works from anywhere." })}</div><div class="row" style="margin-top:12px"><button class="btn p" data-do="saveDefaults">${ic("save")}Save defaults</button></div></section>
-<section class="card"><h3>${ic("palette")}Appearance</h3><div class="fld">Theme</div><div class="tiles" role="radiogroup" aria-label="Theme">${B.THEMES.map((t) => `<label class="tile"><input type="radio" name="s-th" value="${t[0]}" ${th === t[0] ? "checked" : ""}><span class="swatch th-${t[0]}" aria-hidden="true"><i></i><i></i><i></i></span><b>${t[1]}</b><small>${t[2]}</small></label>`).join("")}</div>
-<div style="margin-top:12px">${sw({ attrs: 'id="s-dino"', on: dino, label: "Dino cursors", hint: "A dinosaur-themed mouse pointer set. Turn it off to use your system cursors." })}</div></section>
+<section class="card"><h3>${ic("palette")}Appearance</h3><div class="fld">Theme</div><div class="tiles" role="radiogroup" aria-label="Theme">${B.THEMES.map((t) => `<label class="tile"><input type="radio" name="s-th" value="${t[0]}" ${th === t[0] ? "checked" : ""}><span class="swatch th-${t[0]}" aria-hidden="true"><i></i><i></i><i></i></span><b>${t[1]}</b><small>${t[2]}</small></label>`).join("")}</div></section>
 </div><div class="stack">
 <section class="card"><h3>${ic("heartbeat")}Docker</h3><div id="s-dock">${this.dock()}</div><div class="row" style="margin-top:10px"><button class="btn" data-do="recheck">${ic("restart")}Re-check</button></div></section>
 <section class="card" id="s-co"><h3>${ic("coin")}Host commercially for ButterHosting</h3>${B.coNote}<div style="margin-top:12px">${B.coForm({ enabled: !!ccfg.enabled || CO.enabled, ram_share_mb: CO.ram_share_mb || ccfg.ram_share_mb || 2048, max_servers: CO.max_servers || ccfg.max_servers || 2, wallet: CO.wallet || ccfg.wallet || "" })}</div><div class="row" style="margin-top:12px"><button class="btn p" data-do="saveCo">${ic("save")}Save</button></div><div id="co-stat" style="margin-top:12px">${B.coStatus(CO)}</div></section>
@@ -181,5 +180,4 @@ B.ACT.saveCo = async () => { const v = B.coRead(); if (!v) return; const r = awa
 document.addEventListener("change", (e) => {
   const t = e.target;
   if (t.name === "s-th") B.setTheme(t.value, true);
-  if (t.id === "s-dino") B.setDino(t.checked);
 });

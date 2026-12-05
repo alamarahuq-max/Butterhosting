@@ -16,6 +16,6 @@ Built and tested by CI (`.github/workflows/build-iso.yml`): the ISO is booted in
 ButterOS can start from one ISO file on a disk you already use, next to Windows or Linux. The boot code reads the file straight off the disk (ext4, xfs, NTFS, exFAT, FAT) and runs from RAM.
 - **Linux (tested in CI on a virtual BIOS + ext4 disk):** `sudo sh butter-dualboot-linux.sh` (add `--iso ButterOS.iso` if you already downloaded it, `--remove` to undo). Needs GRUB, ext4 or xfs (not LVM, not encrypted), Secure Boot off.
 - **Windows (the boot path is tested in CI on a virtual UEFI + NTFS disk; the script itself is NOT tested on real Windows):** `install-windows.ps1` in an Administrator PowerShell, `-Remove` to undo. Needs UEFI, Secure Boot off, BitLocker off on C:. Try it on a spare PC first.
-Both release files are in the `latest-iso` release next to the ISO.
+Both scripts are published next to the ISO in each release; CI points them (and `butter-install`) at the release they ship in (`latest-iso` from main, `butteros-wifi` from other branches). The website in `os/site` currently links to `butteros-wifi`.
 
 Known gaps: Bedrock ping test fails in CI (servers start; check with a real client); no on-screen GUI.

@@ -47,6 +47,8 @@ install -m 755 "$SRC/os/butter-play"           "$tmp/usr/local/bin/butter-play"
 [ -x /home/build/bore ] && { mkdir -p "$tmp/usr/bin"; install -m 755 /home/build/bore "$tmp/usr/bin/bore"; }
 printf '#!/bin/sh\ncase "$1" in play) shift; exec /usr/local/bin/butter-play "$@";; install) shift; exec /usr/local/bin/butter-install "$@";; *) echo "usage: butter play [name] | butter install"; exit 1;; esac\n' > "$tmp/usr/local/bin/butter"; chmod 755 "$tmp/usr/local/bin/butter"
 install -m 755 "$SRC/os/butter-install"        "$tmp/usr/local/bin/butter-install"
+# a branch build must install itself, not the older public image
+sed -i "s#releases/download/latest-iso/#releases/download/${BUTTER_CHANNEL:-latest-iso}/#g" "$tmp/usr/local/bin/butter-install"
 install -m 644 "$SRC/os/butter.dialogrc" "$tmp/etc/butter.dialogrc"
 install -m 755 "$SRC/os/serial-getty"          "$tmp/usr/local/bin/serial-getty"
 mkdir -p "$tmp/opt/butterweb"; cp -r "$SRC/os/web"/. "$tmp/opt/butterweb/"; rm -rf "$tmp/opt/butterweb/cgi-bin" "$tmp/opt/butterweb/httpd.conf"

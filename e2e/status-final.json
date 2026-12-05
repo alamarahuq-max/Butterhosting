@@ -1,0 +1,94 @@
+{
+ "ok": true,
+ "mem": {
+  "total": 3920,
+  "avail": 898,
+  "os": 1970,
+  "servers": 1052,
+  "worlds": 0
+ },
+ "servers": [
+  {
+   "name": "test-bed2",
+   "container": "bw-test-bed2",
+   "state": "running",
+   "type": "bedrock",
+   "flavor": "bedrock",
+   "version": "LATEST",
+   "port": 19133,
+   "bedrock_port": 19133,
+   "join": null,
+   "cracked": false,
+   "players": null,
+   "ram": 525,
+   "cpu": 0.61,
+   "motd": "",
+   "max_players": 10,
+   "auto_restart": true,
+   "mem_limit": 1536,
+   "commercial": false,
+   "owner": ""
+  },
+  {
+   "name": "test-bed",
+   "container": "bw-test-bed",
+   "state": "running",
+   "type": "bedrock",
+   "flavor": "bedrock",
+   "version": "LATEST",
+   "port": 19132,
+   "bedrock_port": 19132,
+   "join": null,
+   "cracked": false,
+   "players": null,
+   "ram": 527,
+   "cpu": 0.67,
+   "motd": "",
+   "max_players": 10,
+   "auto_restart": true,
+   "mem_limit": 1536,
+   "commercial": false,
+   "owner": ""
+  }
+ ],
+ "ip": "10.0.2.15",
+ "temps": [],
+ "temp": null,
+ "cpu": 24.634482758620692,
+ "net_rx": 7820175.673446949,
+ "net_tx": 0,
+ "uptime": 354,
+ "load": "1.88 1.23 0.53",
+ "cores": 2,
+ "kernel": "6.18.66-0-lts",
+ "persist": false,
+ "max_servers": 2,
+ "engine": "ok",
+ "platform": "linux-os",
+ "app": false,
+ "docker": {
+  "installed": true,
+  "running": true,
+  "version": "29.9.3"
+ },
+ "setup_done": false,
+ "machine_name": "butter-box",
+ "commercial": {
+  "enabled": false,
+  "state": "off"
+ },
+ "capacity": {
+  "java_need": 1536,
+  "bedrock_need": 700,
+  "keep_free": 300,
+  "java_fits": false,
+  "bedrock_fits": false,
+  "estimate": true
+ },
+ "backup": {
+  "usb": false,
+  "last": null
+ },
+ "web_rss_mb": 75.6,
+ "limit_web_mb": 80
+}

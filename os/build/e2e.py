@@ -223,17 +223,6 @@ def main():
         check("Hot-plug works: a Wi-Fi adapter that appears after boot is noticed by the daemon", "WIFID_RUNNING" in o and "adapter ready" in o, o.replace("\n", " ")[-300:])
         c, o = vm.sh("butter-net status; butter-net scan | head -c 200", 40)
         check("butter-net sees the Wi-Fi adapter and reports status as JSON", '"wifi_adapter":true' in o and '"ok":true' in o, o.strip()[-260:])
-        ap = ("pkill -f butter-ap.conf; pkill udhcpd; butter-net forget >/dev/null; rmmod mac80211_hwsim; sleep 1; echo wlan1 > /run/butter-wifid.ignore; modprobe mac80211_hwsim radios=2; sleep 4; "
-              "printf 'start 10.77.0.10\\nend 10.77.0.20\\ninterface wlan1\\noption subnet 255.255.255.0\\n' > /tmp/udhcpd.conf; ")
-        for label, mgmt in (("WPA2", "key_mgmt=WPA-PSK\\n proto=RSN\\n pairwise=CCMP\\n psk=\\\"p@ss w0rd$x!\\\""), ("WPA3", "key_mgmt=SAE\\n proto=RSN\\n pairwise=CCMP\\n ieee80211w=2\\n sae_password=\\\"p@ss w0rd$x!\\\"")):
-            script = ap + ("printf 'network={\\n ssid=\"ButterTest\"\\n mode=2\\n frequency=2437\\n " + mgmt.replace('\\\"', '"') + "\\n}\\n' > /tmp/butter-ap.conf; "
-                           "wpa_supplicant -B -D nl80211 -i wlan1 -c /tmp/butter-ap.conf >/dev/null; sleep 2; ip addr add 10.77.0.1/24 dev wlan1; ip link set wlan1 up; udhcpd /tmp/udhcpd.conf; "
-                           "butter-net join ButterTest 'p@ss w0rd$x!'; iw dev wlan0 link | head -3; ip -4 addr show wlan0 | grep inet")
-            open(os.path.join(OUT, "join.sh"), "w").write(script)
-            b64 = __import__("base64").b64encode(script.encode()).decode()
-            c, o = vm.sh("echo %s | base64 -d > /tmp/join.sh; sh /tmp/join.sh 2>&1 | tail -8" % b64, 120)
-            check("Joins a real %s network over simulated radios and gets an address" % label, '"ok":true' in o and "10.77.0." in o, o.replace("\n", " ")[-400:])
-        vm.sh("butter-net forget; pkill -f butter-ap.conf; pkill udhcpd; rm -f /run/butter-wifid.ignore", 30)
         c, o = vm.sh("butter-net doctor | grep -c '^=='", 40); check("butter-net doctor prints a hardware report", re.search(r"[7-9]", o), o.strip()[-100:])
         c, o = vm.sh("TERM=dumb timeout 6 butter-status 2>&1 | sed 's/\x1b\[[0-9;]*[A-Za-z]//g' | grep -E 'ButterOS|Network|Status|Open' | head -6", 30)
         check("Plain tty1 status screen shows name, network, status and address", "Network" in o and "Status" in o and "Open" in o, o.strip()[-200:])

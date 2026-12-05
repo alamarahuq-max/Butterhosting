@@ -24,7 +24,8 @@ network={
  %s
 }
 C
-$N wpa_supplicant -B -D nl80211 -i $A -c /tmp/butter-ap.conf -f /tmp/ap.log >/dev/null; sleep 3
+$N wpa_supplicant -D nl80211 -i $A -c /tmp/butter-ap.conf > /tmp/ap.log 2>&1 &
+sleep 4; grep -E "AP-ENABLED|fail" /tmp/ap.log | head -5
 $N ip link set $A up; $N ip addr add 10.77.0.1/24 dev $A
 : > /tmp/leases; printf 'start 10.77.0.10\\nend 10.77.0.20\\ninterface %%s\\nlease_file /tmp/leases\\noption subnet 255.255.255.0\\n' $A > /tmp/udhcpd.conf; $N udhcpd /tmp/udhcpd.conf
 R=$(butter-net join ButterTest '%s'); echo "$R"

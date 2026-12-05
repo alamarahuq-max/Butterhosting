@@ -54,6 +54,8 @@ mkdir -p "$tmp/opt/butter/app"; cp -r "$SRC/app/agent.js" "$SRC/app/lib" "$tmp/o
 printf 'overlay\nbr_netfilter\nveth\nnf_conntrack\nnf_nat\nxt_MASQUERADE\nxt_conntrack\niptable_nat\niptable_filter\nmousedev\nusbhid\nhid_generic\npsmouse\nevdev\ncfg80211\n' > "$tmp/etc/modules"
 mkdir -p "$tmp/opt/butterhosting/hosting-api" && cp -r "$SRC/hosting-api"/. "$tmp/opt/butterhosting/hosting-api/"
 rm -rf "$tmp/opt/butterhosting/hosting-api/data" "$tmp/opt/butterhosting/data" 2>/dev/null || true
+# classic overlay2 image store: the newer containerd store also keeps every compressed layer, which here means in RAM
+printf '{"features":{"containerd-snapshotter":false}}\n' > "$tmp/etc/docker/daemon.json"
 # settings file (empty values; filled in from the console menu)
 printf 'WORLD_DIR=/ram/butter/worlds\nDATA_DIR=/ram/butter/data\nBACKUP_DIR=/media/butter/butter-backup\n' > "$tmp/etc/butterhosting.env"
 chmod 600 "$tmp/etc/butterhosting.env"

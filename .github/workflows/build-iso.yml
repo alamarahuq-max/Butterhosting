@@ -62,6 +62,12 @@ jobs:
           (cd out && python3 -m http.server 8000 >/dev/null 2>&1 &)
           NODE_PATH=$PWD/node_modules timeout 5400 python3 os/build/e2e.py out/ButterOS.iso e2e 2>&1 | tee e2e.log || true
           cat e2e/results.md || true
+      - name: Wi-Fi join test (WPA2 and WPA3 over simulated radios)
+        if: always()
+        run: |
+          [ -f out/ButterOS.iso ] || exit 0
+          mkdir -p e2e/wifi; timeout 900 python3 os/build/wifi-e2e.py out/ButterOS.iso e2e/wifi || true
+          cat e2e/wifi/results.md | head -20 || true
       - uses: actions/upload-artifact@v4
         if: always()
         continue-on-error: true

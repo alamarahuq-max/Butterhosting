@@ -3,7 +3,7 @@
 const B = window.B = { S: null, CFG: null, HI: null, ACT: {}, pages: {}, cur: { p: "overview", n: "", t: "overview" }, VL: null };
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const ic = (n, c) => `<svg class="ic${c ? " " + c : ""}" aria-hidden="true" focusable="false"><use href="#i-${n}"/></svg>`;
+const ic = () => ""; /* the interface is text only: no icons */
 const gb = (m) => m >= 1024 ? (m / 1024).toFixed(1) + " GB" : Math.round(m) + " MB";
 const fsize = (b) => b >= 1073741824 ? (b / 1073741824).toFixed(1) + " GB" : b >= 1048576 ? (b / 1048576).toFixed(1) + " MB" : b >= 1024 ? Math.round(b / 1024) + " KB" : b + " B";
 const fmtUp = (s) => { s = Math.floor(s); const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60); return "up " + (d ? d + "d " : "") + (h ? h + "h " : "") + m + "m"; };
@@ -72,7 +72,7 @@ const addrHtml = (s) => { const a = addrList(s); if (!a.length) return `<p class
     (s.type === "java" && s.bedrock_port ? `<p class="k">Phones &amp; consoles (Bedrock): add server <b>${esc(B.S.ip)}</b> port <b>${s.bedrock_port}</b></p>` : ""); };
 const wrapMem = () => B.S ? B.S.mem : { total: 1, avail: 0, os: 0, servers: 0, worlds: 0 };
 
-/* ---------- theme and cursors ---------- */
+/* ---------- theme ---------- */
 B.THEMES = [["butter", "Dark butter", "Warm indigo and butter yellow"], ["daylight", "Daylight", "Light and calm"], ["swamp", "Swamp", "Deep green, fern accents"]];
 B.theme = () => document.documentElement.dataset.theme || "butter";
 B.setTheme = (t, save) => {
@@ -81,7 +81,6 @@ B.setTheme = (t, save) => {
   const n = (B.THEMES.find((x) => x[0] === t) || [])[1]; if ($("#themename")) $("#themename").textContent = n;
   if (save) api("a=setconfig", { theme: t });
 };
-B.setDino = (on) => { document.documentElement.classList.toggle("dino", on); try { localStorage.setItem("bt-dino", on ? "1" : "0"); } catch (e) {} };
 
 /* ---------- router ---------- */
 function parseHash() { const h = (location.hash || "#overview").slice(1).split("/"); return { p: h[0] || "overview", n: h[1] || "", t: h[2] || "overview" }; }

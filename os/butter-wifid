@@ -3,30 +3,51 @@
 #  1. loads drivers for any USB/PCI device that appeared (Wi-Fi adapters included),
 #  2. brings every cable port up and asks DHCP for an address when a cable is plugged in,
 #  3. joins the saved Wi-Fi network (wpa_supplicant) and asks DHCP once it is associated.
-LOG=/var/log/butter-wifid.log; SEEN=/run/butter-wifi.seen; : > "$SEEN"
+LOG=/var/log/butter-wifid.log; SEEN=/run/butter-wifi.seen; : > "$SEEN"; rm -f /run/butter-join.lock
 CONF=/etc/wpa_supplicant/wpa_supplicant.conf
 log() { echo "$(date +%T) $*" >> "$LOG"; }
 alive() { [ -s "$1" ] && kill -0 "$(cat "$1")" 2>/dev/null; }
 dhcp() { alive "/run/udhcpc.$1.pid" || { log "asking DHCP on $1"; udhcpc -i "$1" -b -t 6 -T 3 -S -p "/run/udhcpc.$1.pid" >/dev/null 2>&1; }; }
-modprobe cfg80211 2>/dev/null; modprobe mac80211 2>/dev/null
+modprobe cfg80211 2>/dev/null; modprobe mac80211 2>/dev/null; modprobe usb_storage 2>/dev/null
+unblock() { for r in /sys/class/rfkill/*/soft; do [ -f "$r" ] && [ "$(cat "$r")" = 1 ] && echo 0 > "$r" 2>/dev/null && log "unblocked $r"; done; }
+# Many USB Wi-Fi sticks first show up as a fake CD drive holding Windows drivers. Ejecting it turns them into a Wi-Fi adapter.
+modeswitch() {
+  command -v usb_modeswitch >/dev/null 2>&1 || return 0
+  for d in /sys/bus/usb/devices/*; do
+    [ -f "$d/idVendor" ] || continue
+    v=$(cat "$d/idVendor"); p=$(cat "$d/idProduct")
+    case "$v:$p" in
+      0bda:1a2b|0bda:c811|0bda:a192|0e8d:2870|a69c:572?|a69c:573?) ;;
+      1111:1111) case "$(cat "$d/product" 2>/dev/null)" in 88M80*) ;; *) continue;; esac;;
+      *) continue;;
+    esac
+    k="switch:$d:$v:$p:$(cat "$d/devnum")"; grep -qxF "$k" "$SEEN" && continue; echo "$k" >> "$SEEN"
+    log "switching $v:$p from driver-disk mode to Wi-Fi"
+    usb_modeswitch -K -v "0x$v" -p "0x$p" -b "$(cat "$d/busnum")" -g "$(cat "$d/devnum")" >> "$LOG" 2>&1
+  done
+}
 log "started"
 while :; do
+  modeswitch; unblock
   for f in /sys/bus/usb/devices/*/modalias /sys/bus/usb/devices/*/*/modalias /sys/bus/pci/devices/*/modalias; do
     [ -f "$f" ] || continue
-    grep -qxF "$f" "$SEEN" 2>/dev/null && continue
-    echo "$f" >> "$SEEN"; m=$(cat "$f" 2>/dev/null); [ -n "$m" ] || continue
+    m=$(cat "$f" 2>/dev/null); [ -n "$m" ] || continue
+    grep -qxF "$f $m" "$SEEN" 2>/dev/null && continue
+    echo "$f $m" >> "$SEEN"
     modprobe -b "$m" >/dev/null 2>&1 && log "driver for $m loaded"
   done
   /usr/lib/butter/load-wifi 2>/dev/null
   for n in /sys/class/net/*; do
     i=${n##*/}
     case "$i" in lo|docker*|veth*|br-*|virbr*|bore*|tun*|tap*|dummy*|sit*|ip6*) continue;; esac
+    grep -qxF "$i" /run/butter-wifid.ignore 2>/dev/null && continue
     [ "$(cat "$n/type" 2>/dev/null)" = 1 ] || continue   # only real Ethernet-type ports (skips hwsim monitor, tunnels)
     ip link set "$i" up 2>/dev/null
     if [ -d "$n/wireless" ] || [ -d "$n/phy80211" ]; then
       if ! grep -qxF "iface:$i" "$SEEN" 2>/dev/null; then echo "iface:$i" >> "$SEEN"; log "wifi adapter ready: $i"; echo "$i" > /run/butter-wifi.new; fi
+      [ -f /run/butter-join.lock ] && continue   # butter-net is joining right now
       grep -q 'network={' "$CONF" 2>/dev/null || continue
-      alive "/run/wpa.$i.pid" || { log "joining saved Wi-Fi on $i"; mkdir -p /run/wpa_supplicant; wpa_supplicant -B -i "$i" -c "$CONF" -P "/run/wpa.$i.pid" >/dev/null 2>&1; }
+      alive "/run/wpa.$i.pid" || { log "joining saved Wi-Fi on $i"; mkdir -p /run/wpa_supplicant; wpa_supplicant -B -D nl80211,wext -i "$i" -c "$CONF" -P "/run/wpa.$i.pid" >/dev/null 2>&1; }
       iw dev "$i" link 2>/dev/null | grep -q '^Connected' && dhcp "$i"
     else
       [ "$(cat "$n/carrier" 2>/dev/null)" = 1 ] && dhcp "$i"

@@ -9,5 +9,6 @@ profile_butteros() {
 	image_ext="iso"
 	apks="$apks $(cat "${BUTTER_APKS_FILE:-/dev/null}" 2>/dev/null)"
 	apkovl="genapkovl-butteros.sh"
+	kernel_cmdline="$kernel_cmdline usbcore.autosuspend=-1"   # stops cheap USB Wi-Fi sticks dropping off
 	initfs_features="ata base cdrom ext4 keymap kms mmc nvme raid scsi squashfs usb virtio butterhost"
 }

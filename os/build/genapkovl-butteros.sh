@@ -27,11 +27,13 @@ install -m 755 "$SRC/os/butterwifi.initd"      "$tmp/etc/init.d/butterwifi"
 mkdir -p "$tmp/usr/local/lib/butter" "$tmp/usr/lib/butter"
 install -m 644 "$SRC/os/tui/tui.js" "$SRC/os/tui/data.js" "$tmp/usr/local/lib/butter/"
 install -m 755 "$SRC/os/wifi-load" "$tmp/usr/lib/butter/load-wifi"
-install -m 755 "$SRC/os/wifi-guard" "$tmp/usr/lib/butter/rtl8xxxu-guard"
-mkdir -p "$tmp/etc/modprobe.d"; echo "install rtl8xxxu /usr/lib/butter/rtl8xxxu-guard" > "$tmp/etc/modprobe.d/butter-wifi.conf"
+install -m 755 "$SRC/os/link-firmware" "$tmp/usr/lib/butter/link-firmware"
 install -m 755 "$SRC/os/wifi-save" "$tmp/usr/lib/butter/wifi-save"
 install -m 755 "$SRC/os/wifi-askpass" "$tmp/usr/lib/butter/wifi-askpass"
-[ -f /home/build/8188eu.ko ] && install -m 644 /home/build/8188eu.ko "$tmp/usr/lib/butter/8188eu.ko"
+for d in extra extrafw; do
+  if [ -n "$(ls /home/build/$d 2>/dev/null)" ]; then mkdir -p "$tmp/usr/lib/butter/$d"; cp -r /home/build/$d/. "$tmp/usr/lib/butter/$d/"; fi
+done
+install -m 755 "$SRC/os/butterfw.initd"        "$tmp/etc/init.d/butterfw"
 install -m 755 "$SRC/os/ramsync"               "$tmp/usr/local/bin/ramsync"
 install -m 755 "$SRC/os/butterhosting.initd"   "$tmp/etc/init.d/butterhosting"
 install -m 755 "$SRC/os/butterramsync.initd"   "$tmp/etc/init.d/butterramsync"
@@ -45,6 +47,8 @@ install -m 755 "$SRC/os/butter-play"           "$tmp/usr/local/bin/butter-play"
 [ -x /home/build/bore ] && { mkdir -p "$tmp/usr/bin"; install -m 755 /home/build/bore "$tmp/usr/bin/bore"; }
 printf '#!/bin/sh\ncase "$1" in play) shift; exec /usr/local/bin/butter-play "$@";; install) shift; exec /usr/local/bin/butter-install "$@";; *) echo "usage: butter play [name] | butter install"; exit 1;; esac\n' > "$tmp/usr/local/bin/butter"; chmod 755 "$tmp/usr/local/bin/butter"
 install -m 755 "$SRC/os/butter-install"        "$tmp/usr/local/bin/butter-install"
+# a branch build must install itself, not the older public image
+sed -i "s#releases/download/latest-iso/#releases/download/${BUTTER_CHANNEL:-latest-iso}/#g" "$tmp/usr/local/bin/butter-install"
 install -m 644 "$SRC/os/butter.dialogrc" "$tmp/etc/butter.dialogrc"
 install -m 755 "$SRC/os/serial-getty"          "$tmp/usr/local/bin/serial-getty"
 mkdir -p "$tmp/opt/butterweb"; cp -r "$SRC/os/web"/. "$tmp/opt/butterweb/"; rm -rf "$tmp/opt/butterweb/cgi-bin" "$tmp/opt/butterweb/httpd.conf"
@@ -52,6 +56,8 @@ mkdir -p "$tmp/opt/butter/app"; cp -r "$SRC/app/agent.js" "$SRC/app/lib" "$tmp/o
 printf 'overlay\nbr_netfilter\nveth\nnf_conntrack\nnf_nat\nxt_MASQUERADE\nxt_conntrack\niptable_nat\niptable_filter\nmousedev\nusbhid\nhid_generic\npsmouse\nevdev\ncfg80211\n' > "$tmp/etc/modules"
 mkdir -p "$tmp/opt/butterhosting/hosting-api" && cp -r "$SRC/hosting-api"/. "$tmp/opt/butterhosting/hosting-api/"
 rm -rf "$tmp/opt/butterhosting/hosting-api/data" "$tmp/opt/butterhosting/data" 2>/dev/null || true
+# classic overlay2 image store: the newer containerd store also keeps every compressed layer, which here means in RAM
+printf '{"features":{"containerd-snapshotter":false}}\n' > "$tmp/etc/docker/daemon.json"
 # settings file (empty values; filled in from the console menu)
 printf 'WORLD_DIR=/ram/butter/worlds\nDATA_DIR=/ram/butter/data\nBACKUP_DIR=/media/butter/butter-backup\n' > "$tmp/etc/butterhosting.env"
 chmod 600 "$tmp/etc/butterhosting.env"
@@ -82,6 +88,7 @@ description="Free RAM: remove docker plugins and docs this box never uses (the r
 start() { rm -rf /usr/libexec/docker/cli-plugins /usr/share/man /usr/share/doc /usr/share/bash-completion /usr/share/zsh /usr/share/fish /usr/share/info; return 0; }
 SL
 chmod 755 "$tmp/etc/init.d/butterslim"; rc_add butterslim boot
+rc_add butterfw sysinit
 for s in docker butterhosting butterfailover butterweb butterauto acpid; do rc_add $s default; done
 for s in mount-ro killprocs savecache; do rc_add $s shutdown; done
 tar -c -C "$tmp" . | gzip -9n > "$HOSTNAME.apkovl.tar.gz"

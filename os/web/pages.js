@@ -61,10 +61,10 @@ const hotbar = () => { const m = B.S.mem, N = 20, os = Math.round(m.os / m.total
   return `<div class="hotbar" role="img" aria-label="Memory: system ${gb(m.os)}, servers ${gb(m.servers)}, free ${gb(Math.max(0, m.avail))}">${Array.from({ length: N }, (_, i) => `<i class="${i < os ? "os" : i < os + sv ? "sv" : ""}"></i>`).join("")}</div>`; };
 const slot = (s) => { const on = s.state === "running", a = addrList(s)[0];
   return `<article class="slot${on ? " on" : ""}"><a class="sav" href="#server/${s.name}" aria-label="Open ${esc(s.name)}">${avatar(s)}</a>
-  <div class="smain"><a class="sname" href="#server/${s.name}">${esc(s.name)}</a><div class="smeta">${stBadge(s.state)}<span>${esc(jt(s))}</span>${s.players != null ? `<span>${ic("footprint")}${s.players}${s.max_players ? "/" + s.max_players : ""}</span>` : ""}${on ? `<span>${gb(s.ram)}${s.mem_limit ? " of " + gb(s.mem_limit) : ""}</span>` : ""}</div>
-  ${a ? `<div class="saddr"><code>${esc(a.v)}</code><button class="btn sm" type="button" data-do="copy" data-v="${esc(a.v)}" aria-label="Copy address">${ic("copy")}</button></div>` : ""}</div>
+  <div class="smain"><a class="sname" href="#server/${s.name}">${esc(s.name)}</a><div class="smeta">${stBadge(s.state)}<span>${esc(jt(s))}</span>${s.players != null ? `<span>${s.players}${s.max_players ? "/" + s.max_players : ""} playing</span>` : ""}${on ? `<span>${gb(s.ram)}${s.mem_limit ? " of " + gb(s.mem_limit) : ""}</span>` : ""}</div>
+  ${a ? `<div class="saddr"><code>${esc(a.v)}</code><button class="btn sm" type="button" data-do="copy" data-v="${esc(a.v)}" aria-label="Copy address">Copy</button></div>` : ""}</div>
   <div class="sacts">${ctlBtns(s)}<a class="btn" href="#server/${s.name}">${ic("gear")}Manage</a></div></article>`; };
-const slots = (add) => `<div class="slots">${B.S.servers.length ? B.S.servers.map(slot).join("") : ""}${add ? `<button class="slot add" type="button" data-do="newsrv"><span class="sav">${ic("egg", "big-ic")}</span><span class="smain"><b class="sname">${B.S.servers.length ? "Add another server" : "Hatch your first server"}</b><span class="smeta"><span>Java, Bedrock, phones</span></span></span></button>` : ""}</div>`;
+const slots = (add) => `<div class="slots">${B.S.servers.length ? B.S.servers.map(slot).join("") : ""}${add ? `<button class="slot add" type="button" data-do="newsrv"><span class="sav" aria-hidden="true">+</span><span class="smain"><b class="sname">${B.S.servers.length ? "Add another server" : "Hatch your first server"}</b><span class="smeta"><span>Java, Bedrock, phones</span></span></span></button>` : ""}</div>`;
 B.slots = slots;
 
 /* ---------- Overview ---------- */

@@ -1,244 +1,206 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Download ButterOS: a RAM-only operating system that turns an old PC into a Minecraft server.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%23FFD23F%27/%3E%3Ctext x=%2732%27 y=%2746%27 font-size=%2740%27 font-family=%27Georgia%27 font-weight=%27700%27 text-anchor=%27middle%27 fill=%27%231D1A3A%27%3EB%3C/text%3E%3C/svg%3E">
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ButterOS</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<meta name="description" content="Boot an old PC from a USB stick and run Minecraft servers on it. Free download, Java and Bedrock.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141414" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:,">
 <style>
-/* layout: left-aligned hero with the mascot, numbered install steps (a real sequence), bento of features, app install tabs, living ASCII footer */
-:root{--bg:#FBF5EA;--ink:#201A13;--mute:#6F6455;--card:#FFFCF6;--line:#EADFCB;--butter:#FFD23F;--butter-d:#F0B400;--on-b:#2B2113;--dark:#14100C;--fg-d:#F3EBDE;
---sans:"Instrument Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--mono:"Geist Mono",ui-monospace,Menlo,Consolas,monospace}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17120D;--ink:#F6EEE0;--mute:#A69A88;--card:#211A13;--line:#352B20;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#17120D;--ink:#F6EEE0;--mute:#A69A88;--card:#211A13;--line:#352B20;color-scheme:dark}
+@font-face{font-family:"NType82";src:url("fonts/ntype82.woff2") format("woff2");font-display:swap}
+:root{--bg:#fff;--fg:#1a1a1a;--dim:#5a5a5a;--line:#e4e4e4;--soft:#f6f6f6;--butter:#ffcc33;--butter-2:#f2bd1d;--on-butter:#1a1a1a;--focus:#8a6100;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141414;--fg:#ededed;--dim:#a6a6a6;--line:#2e2e2e;--soft:#1c1c1c;--focus:#ffcc33;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141414;--fg:#ededed;--dim:#a6a6a6;--line:#2e2e2e;--soft:#1c1c1c;--focus:#ffcc33;color-scheme:dark}
 *,*::before,*::after{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
-a{color:inherit}
-:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-.w{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-header.top{display:flex;justify-content:space-between;align-items:center;padding-block:16px}
-.brand{display:flex;align-items:center;gap:10px;font:700 18px var(--sans);letter-spacing:-.02em;text-decoration:none}
-.brand .lg{width:30px;height:30px}
-.btn{display:inline-flex;align-items:center;gap:10px;padding:12px 22px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);font:600 15px var(--sans);text-decoration:none;cursor:pointer;transition:transform .2s}
-.btn:hover{transform:translateY(-2px)}.btn:active{transform:scale(.97)}
-.btn.b{background:var(--butter);color:var(--on-b);box-shadow:0 10px 24px -12px rgba(240,180,0,.9)}
-.btn.g{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
-.btn.sm{padding:8px 15px;font-size:13px}
-.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(16px,4vw,56px);align-items:center;padding-block:clamp(28px,6vw,72px)}
-h1{font:700 clamp(38px,6vw,78px)/1.02 var(--sans);letter-spacing:-.035em;margin:0 0 20px;text-wrap:balance}
-.sub{font-size:clamp(17px,1.6vw,20px);color:var(--mute);max-width:46ch;margin:0 0 30px}
-.cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-.meta{margin:16px 0 0;font:400 13px var(--mono);color:var(--mute)}
-.meta a{text-underline-offset:3px}
-.stage{position:relative;display:grid;place-items:center;min-width:0}
-.stage::before{content:"";position:absolute;width:80%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--butter) 45%,transparent),transparent)}
-.mascot{position:relative;width:min(100%,380px);height:auto;animation:bob 4s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(-8px)}}
-.tag{position:absolute;right:0;bottom:6%;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);border-radius:14px;padding:10px 14px;font:400 12.5px/1.4 var(--mono)}
-.tag b{display:flex;align-items:center;gap:7px;font:600 13px var(--sans)}
-.dot{width:9px;height:9px;border-radius:50%;background:#4D9A5C;box-shadow:0 0 0 4px rgba(77,154,92,.2)}
-section{padding-block:clamp(36px,7vw,84px)}
-h2{font:700 clamp(28px,4vw,50px)/1.05 var(--sans);letter-spacing:-.03em;margin:0 0 12px;text-wrap:balance}
-.lead{color:var(--mute);max-width:54ch;margin:0 0 32px;font-size:17px}
-ol.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;counter-reset:s}
-ol.steps li{counter-increment:s;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);border-radius:20px;padding:20px;min-width:0}
-ol.steps li::before{content:counter(s);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--butter);color:var(--on-b);font:600 14px var(--sans);margin-bottom:14px}
-ol.steps b{display:block;font-size:17px;letter-spacing:-.01em;margin-bottom:4px}
-ol.steps span{color:var(--mute);font-size:14.5px}
-.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
-.t{background:var(--card);box-shadow:inset 0 0 0 1px var(--line);border-radius:22px;padding:24px;min-width:0;display:flex;flex-direction:column;gap:8px}
-.t h3{font:600 21px/1.15 var(--sans);letter-spacing:-.02em;margin:0}
-.t p{margin:0;color:var(--mute);font-size:15px;max-width:44ch}
-.t.big{grid-column:span 3;background:var(--butter);color:var(--on-b);box-shadow:none}.t.big p{color:#5A4A1C}
-.t.s3{grid-column:span 3}.t.s2{grid-column:span 2}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:10px}
-.chips i{font-style:normal;font-size:12.5px;padding:4px 11px;border-radius:999px;box-shadow:inset 0 0 0 1px currentColor;opacity:.8}
-.app>div{min-width:0}.ft .w{width:100%}.app{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(16px,4vw,48px);align-items:start}
-.tabs{display:flex;gap:4px;background:var(--line);padding:3px;border-radius:10px;width:fit-content;margin-bottom:12px}
-.tabs button{border:0;background:transparent;color:var(--mute);font:500 13.5px var(--sans);padding:7px 14px;border-radius:8px;cursor:pointer}
-.tabs button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.15)}
-.cmd{display:flex;align-items:center;gap:10px;background:#1F1A15;color:#ECE3D4;border-radius:14px;padding:14px 14px 14px 18px;font:400 13px/1.5 var(--mono)}
-.cmd code{flex:1;min-width:0;overflow-x:auto;white-space:nowrap;scrollbar-width:thin}
-.cmd button{flex:none;border:0;border-radius:8px;background:var(--butter);color:var(--on-b);font:600 12.5px var(--sans);padding:7px 12px;cursor:pointer}
-.note{font-size:13.5px;color:var(--mute);margin:12px 0 0}
-details{border-top:1px solid var(--line);padding:16px 0}details:last-of-type{border-bottom:1px solid var(--line)}
-summary{cursor:pointer;font:600 17px var(--sans);letter-spacing:-.01em;list-style:none;display:flex;justify-content:space-between;gap:12px}
-summary::after{content:"+";color:var(--mute);transition:transform .2s}details[open] summary::after{transform:rotate(45deg)}
-details p{margin:10px 0 0;color:var(--mute);max-width:62ch}
-.ft{position:relative;height:100svh;min-height:560px;overflow:hidden;background:var(--dark);color:var(--fg-d);display:flex;flex-direction:column;justify-content:space-between;padding:76px max(16px,env(safe-area-inset-left,0px)) 22px}
-.ft canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%)}
-.ft>*:not(canvas){position:relative;z-index:1}
-.fgrid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:24px;font-size:14px;max-width:1180px;width:100%;margin:0 auto;padding-inline:0}
-.fgrid p{margin:0 0 14px;color:#A3978A;max-width:32ch}
-.fgrid h4{margin:0 0 10px;font:500 13px var(--sans);color:#8A7D6E}
-.fgrid a{display:block;padding:3px 0;color:#ECEEF2;opacity:.9;text-decoration:none;width:fit-content}.fgrid a:hover{opacity:1;color:#FFB27A}
-.fpill{display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border-radius:999px;box-shadow:inset 0 0 0 1px #3A3028;font-size:13px}
-.wm{font:700 clamp(56px,min(11.5vw,21svh),190px)/.82 var(--sans);letter-spacing:-.04em;margin:0;color:#F6EFE7;display:flex;align-items:flex-end;gap:.12em}
-.wm .lg{height:.78em;width:auto}
-.fb{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:#8A7D6E;margin-top:14px}
-@media (max-width:860px){.hero{grid-template-columns:1fr}.stage{order:-1}.mascot{width:min(70%,260px)}ol.steps{grid-template-columns:1fr 1fr}.t.big,.t.s3,.t.s2{grid-column:span 6}.app{grid-template-columns:minmax(0,1fr)}.fgrid{grid-template-columns:1fr 1fr}.fgrid>div:first-child{grid-column:1/-1}.fb{flex-direction:column}}
-@media (max-width:480px){ol.steps{grid-template-columns:1fr}}
-@media (prefers-reduced-motion:reduce){.mascot{animation:none}.btn,details summary::after{transition:none}}
-
-/* ButterHosting look: cream + butter + indigo ink, NType display, chunky outlines with hard offset shadows */
-@font-face{font-family:"NType 82";src:url(fonts/ntype82.woff2) format("woff2");font-display:swap}
-:root{--bg:#FFFAEC;--ink:#1D1A3A;--mute:#55527A;--card:#FFFFFF;--line:#1D1A3A;--butter:#FFD23F;--on-b:#1D1A3A;--display:"NType 82",Georgia,"Times New Roman",serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12102A;--ink:#FFF3C4;--mute:#BDB8EC;--card:#1B1840;--line:#FFF3C4}}
-:root[data-theme="dark"]{--bg:#12102A;--ink:#FFF3C4;--mute:#BDB8EC;--card:#1B1840;--line:#FFF3C4}
-h1,h2,.wm,.brand{font-family:var(--display);font-weight:400;letter-spacing:-.01em}
-h1{line-height:1.02}.brand{font-size:26px}
-header.top{border-bottom:2px solid var(--ink);margin-bottom:8px}
-.btn{border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);background:var(--card);color:var(--ink);transition:transform .15s,box-shadow .15s}
-.btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
-.btn.b{background:var(--butter);color:#1D1A3A}.btn.g{background:transparent;color:var(--ink);box-shadow:4px 4px 0 var(--ink)}
-.btn.sm{box-shadow:3px 3px 0 var(--ink)}
-ol.steps li,.t{box-shadow:5px 5px 0 var(--ink);border:2px solid var(--ink);border-radius:18px;background:var(--card)}
-.t.big{background:var(--butter);color:#1D1A3A;box-shadow:5px 5px 0 var(--ink)}.t.big p{color:#3a3560}
-.t h3,ol.steps b,summary{font-family:var(--display);font-weight:400}.t h3{font-size:24px}
-ol.steps li::before{border:2px solid var(--ink);font-family:var(--display)}
-.tag{border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);background:var(--card);border-radius:999px}
-.chips i{box-shadow:none;border:1.5px solid currentColor}
-.tabs{background:transparent;border:2px solid var(--ink);padding:3px}.tabs button[aria-selected=true]{background:var(--butter);color:#1D1A3A;box-shadow:none}
-.cmd{border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);background:#1D1A3A}
-details{border-top:2px solid var(--ink)}details:last-of-type{border-bottom:2px solid var(--ink)}
-.stage::before{background:radial-gradient(closest-side,color-mix(in srgb,var(--butter) 70%,transparent),transparent)}
-.wm{font-size:clamp(64px,min(17vw,30svh),300px);line-height:.85;letter-spacing:-.02em}
-.ft{background:#1D1A3A;color:#FFF3C4}
-.mq{border-block:2px solid var(--ink);background:var(--butter);color:#1D1A3A;overflow:hidden;font-family:var(--display);font-size:22px}
-.mq div{display:flex;gap:48px;white-space:nowrap;padding:12px 0;width:max-content;animation:mq 30s linear infinite}
-@keyframes mq{to{transform:translateX(-50%)}}
-@media (prefers-reduced-motion:reduce){.mq div{animation:none}}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.w{max-width:1040px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:3px}
+.skip{position:absolute;left:12px;top:-80px;background:var(--bg);padding:10px 14px;z-index:5}.skip:focus{top:12px}
+.display{font-family:"NType82",Georgia,serif;font-weight:400}
+header .w{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-block:14px;border-bottom:1px solid var(--line)}
+.brand{font-size:24px;text-decoration:none;line-height:44px}
+nav{display:flex;flex-wrap:wrap;column-gap:22px}
+nav a{text-decoration:none;font-size:15px;color:var(--dim);line-height:44px}nav a:hover{color:var(--fg);text-decoration:underline}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.08;margin:0 0 18px;text-wrap:balance}
+h2{font-size:20px;line-height:1.35;margin:0;font-weight:650;text-wrap:balance}
+h3{font-size:16px;margin:0 0 6px;font-weight:650}
+p{margin:0 0 14px;max-width:62ch;text-wrap:pretty}
+.dim{color:var(--dim)}.small{font-size:14px}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:56px;align-items:center;padding:72px 0 80px}
+.lede{font-size:18px;color:var(--dim);margin-bottom:28px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:8px;font:inherit;font-weight:650;text-decoration:none;border:1px solid transparent;cursor:pointer;touch-action:manipulation}
+.btn:hover{text-decoration:none}
+.primary{background:var(--butter);color:var(--on-butter)}.primary:hover{background:var(--butter-2)}
+.quiet{background:transparent;color:var(--fg);border-color:var(--line);min-height:44px;padding:0 16px;font-weight:550;font-size:14px}.quiet:hover{background:var(--soft)}
+.actions{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-bottom:12px}
+figure{margin:0;min-width:0}
+.screen{background:#000;color:#cfcfcf;border:1px solid #333;border-radius:10px;padding:26px 24px;font:14px/1.5 ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.screen .t{color:#ffd54a;font-weight:700;margin-bottom:22px}
+.screen dl{display:grid;grid-template-columns:9ch minmax(0,1fr);gap:14px 8px;margin:0 0 24px}
+.screen dt{color:#8c8c8c}.screen dd{margin:0;color:#e6e6e6}.screen dd.ok{color:#6ddc84;font-weight:700}
+.screen .h{color:#8c8c8c;margin:0;font-size:13px}
+figcaption{font-size:13px;color:var(--dim);margin-top:10px}
+section{display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px 48px;padding:56px 0;border-top:1px solid var(--line);scroll-margin-top:8px}
+section>div{min-width:0}
+.file{border:1px solid var(--line);border-radius:10px;margin-bottom:18px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 18px;align-items:center;padding:18px 20px}
+.row+.row{border-top:1px solid var(--line)}
+.row strong{display:block}
+.val{display:block;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;color:var(--dim);overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+.num{font-variant-numeric:tabular-nums}
+.code{display:flex;gap:12px;align-items:flex-start;background:var(--soft);border-radius:8px;padding:8px 8px 8px 14px;margin:0 0 14px}
+.code code{flex:1;min-width:0;align-self:center;font:13px/1.6 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere;padding:6px 0}
+.code .quiet{background:var(--bg);flex:none}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em}
+ol.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:36px minmax(0,1fr);padding:0 0 26px}
+ol.steps li:last-child{padding:0}
+ol.steps li::before{content:counter(s);font-variant-numeric:tabular-nums;color:var(--dim);font-weight:650}
+ol.steps h3,ol.steps p{grid-column:2}ol.steps p{margin:0;color:var(--dim)}
+dl.chips{margin:0 0 18px;border-top:1px solid var(--line)}
+dl.chips div{display:grid;grid-template-columns:170px minmax(0,1fr);gap:4px 18px;padding:12px 0;border-bottom:1px solid var(--line)}
+dl.chips dt{font-weight:650}dl.chips dd{margin:0;color:var(--dim)}
+.alt+.alt{margin-top:36px}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.seg .quiet[aria-pressed="true"]{border-color:var(--fg);background:var(--soft)}
+details{border-bottom:1px solid var(--line)}details:first-of-type{border-top:1px solid var(--line)}
+summary{cursor:pointer;padding:14px 0;font-weight:550;min-height:44px}
+details p{color:var(--dim);padding-bottom:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+footer{background:#000;color:#bdbdbd;margin-top:24px;overflow:hidden;padding-bottom:env(safe-area-inset-bottom,0px)}
+footer canvas{display:block;width:100%}
+footer .w{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px;padding-block:20px 28px;font-size:14px}
+footer a{display:inline-block;line-height:32px;margin-right:18px}
+@media (max-width:820px){.hero{grid-template-columns:minmax(0,1fr);gap:40px;padding:44px 0 56px}section{grid-template-columns:minmax(0,1fr);padding:44px 0}}
+@media (max-width:420px){nav{column-gap:16px}nav a{font-size:14px}}
+@media (max-width:560px){.row{grid-template-columns:minmax(0,1fr)}.row>.btn{justify-self:start}dl.chips div{grid-template-columns:minmax(0,1fr)}.actions .primary{width:100%}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
-</head><body style="padding-top:env(safe-area-inset-top,0px)">
-<div class="w">
-<header class="top"><a class="brand" href="#top">
-ButterOS</a><a class="btn sm b" href="https://github.com/alamarahuq-max/Butterhosting/releases/download/latest-iso/ButterOS.iso" rel="noopener">Download</a></header>
-<div class="mq" aria-hidden="true"><div><span>Runs in RAM</span><span>✦</span><span>Free forever</span><span>✦</span><span>Old PCs welcome</span><span>✦</span><span>Bedrock &amp; Java</span><span>✦</span><span>Runs in RAM</span><span>✦</span><span>Free forever</span><span>✦</span><span>Old PCs welcome</span><span>✦</span><span>Bedrock &amp; Java</span><span>✦</span><span>Runs in RAM</span><span>✦</span><span>Free forever</span><span>✦</span><span>Old PCs welcome</span><span>✦</span><span>Bedrock &amp; Java</span><span>✦</span><span>Runs in RAM</span><span>✦</span><span>Free forever</span><span>✦</span><span>Old PCs welcome</span><span>✦</span><span>Bedrock &amp; Java</span><span>✦</span></div></div>
-<main id="top">
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="w">
+<a class="brand display" href="#main" translate="no">ButterOS</a>
+<nav aria-label="Page"><a href="#download">Download</a><a href="#install">Install</a><a href="#wifi">Wi-Fi</a><a href="#other">Without USB</a><a href="https://github.com/alamarahuq-max/Butterhosting" target="_blank" rel="noopener">GitHub</a></nav>
+</div></header>
+<main id="main" class="w">
 <div class="hero">
  <div>
-  <h1>Turn any old PC into a Minecraft server.</h1>
-  <p class="sub">ButterOS boots from a USB stick and runs entirely in RAM. Plug in a cable, open the address on screen, and press Create.</p>
-  <div class="cta"><a class="btn b" href="https://github.com/alamarahuq-max/Butterhosting/releases/download/latest-iso/ButterOS.iso" rel="noopener">Download ButterOS &nbsp;<span style="font-weight:500;opacity:.7">573 MB</span></a><a class="btn g" href="#app">No USB? Use the app</a></div>
-  <p class="meta">Free · 64-bit PC · USB stick of 2 GB or more · <a href="https://github.com/alamarahuq-max/Butterhosting/releases/download/latest-iso/ButterOS.iso.sha256" rel="noopener">SHA-256</a></p>
+  <h1 class="display">Turn an old PC into a Minecraft server</h1>
+  <p class="lede">Boot it from a USB stick, then set up and run your servers from your phone or laptop. Free, with Java and Bedrock.</p>
+  <div class="actions"><a class="btn primary" href="https://github.com/alamarahuq-max/Butterhosting/releases/download/butteros-wifi/ButterOS.iso" target="_blank" rel="noopener">Download ButterOS ISO</a><a href="#other">Install without a USB stick</a></div>
+  <p class="small dim num"><span data-size>649 MB</span> for 64-bit Intel and AMD PCs with 4 GB of RAM or more</p>
  </div>
- <div class="stage"><svg class="mascot" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-label="Butta, the ButterOS mascot">
-<ellipse cx="80" cy="146" rx="46" ry="7" fill="#000" opacity=".18"/>
-<!-- legs -->
-<rect x="52" y="124" width="16" height="16" rx="5" fill="#F0B400"/><rect x="92" y="124" width="16" height="16" rx="5" fill="#F0B400"/>
-<!-- body: butter block -->
-<path d="M34 52 L52 34 H128 L112 52 Z" fill="#FFF0A8"/>
-<path d="M112 52 L128 34 V108 Q128 126 110 126 H112 Z" fill="#F0B400"/>
-<rect x="34" y="52" width="78" height="74" rx="12" fill="#FFD23F"/>
-<path d="M112 52 L128 34 V104 Q128 120 112 122 Z" fill="#F0B400"/>
-<!-- melt drip on top -->
-<path d="M34 56 Q34 46 44 46 H100 Q112 46 112 56 V60 Q104 60 104 68 Q104 76 98 76 Q92 76 92 68 Q92 60 84 60 H56 Q50 60 50 66 Q50 72 44 72 Q38 72 38 66 Q34 64 34 56Z" fill="#FFE46B"/>
-<!-- face -->
-<ellipse cx="58" cy="88" rx="7" ry="9" fill="#2B2113"/><ellipse cx="88" cy="88" rx="7" ry="9" fill="#2B2113"/>
-<circle cx="60.500" cy="84.500" r="2.600" fill="#fff"/><circle cx="90.500" cy="84.500" r="2.600" fill="#fff"/>
-<path d="M65 101 Q73 110 81 101" fill="none" stroke="#2B2113" stroke-width="3.500" stroke-linecap="round"/>
-<ellipse cx="47" cy="100" rx="6" ry="3.800" fill="#FF9B7A" opacity=".75"/><ellipse cx="99" cy="100" rx="6" ry="3.800" fill="#FF9B7A" opacity=".75"/>
-<!-- arms -->
-<path d="M34 92 Q22 94 20 106" fill="none" stroke="#F0B400" stroke-width="9" stroke-linecap="round"/>
-<path d="M126 84 Q142 70 144 54" fill="none" stroke="#F0B400" stroke-width="9" stroke-linecap="round"/>
-<!-- antenna with network dot -->
-<path d="M80 34 V20" stroke="#2B2113" stroke-width="3.500" stroke-linecap="round"/><circle cx="80" cy="15" r="7" fill="#6CC6F5"/><circle cx="77.500" cy="12.500" r="2" fill="#fff"/>
-</svg>
-<div class="tag"><b><span class="dot"></span>survival is online</b>192.168.1.20:25565<br><span style="opacity:.6">example</span></div></div>
+ <figure>
+  <div class="screen" translate="no">
+   <div class="t">ButterOS</div>
+   <dl><dt>Name</dt><dd>butter-box</dd><dt>Network</dt><dd>Cable</dd><dt>Status</dt><dd class="ok">Connected</dd><dt>Open</dt><dd>http://192.168.1.20</dd></dl>
+   <p class="h">Open that address on your phone or laptop to set up and manage servers.</p>
+  </div>
+  <figcaption>The PC’s screen after it boots. Your address will differ.</figcaption>
+ </figure>
 </div>
 
-<section id="start"><h2>Up and running in four steps</h2><p class="lead">No installer, no setup on the PC itself. Everything after booting happens in a web page on your phone or laptop.</p>
-<ol class="steps">
- <li><b>Download the ISO</b><span>One file, 573 MB. Check it against the SHA-256 if you like.</span></li>
- <li><b>Write it to a USB stick</b><span>Open balenaEtcher or Rufus, pick ButterOS.iso, and flash.</span></li>
- <li><b>Boot the PC from it</b><span>Plug in a network cable, then press F12, F10 or Esc at power-on and choose the USB.</span></li>
- <li><b>Open the address on screen</b><span>The setup wizard walks you through your first world.</span></li>
-</ol></section>
-
-<section><h2>Built for old hardware</h2><p class="lead">Small, quiet and out of the way, so the RAM goes to your server.</p>
-<div class="bento">
- <div class="t big"><h3>Runs from RAM</h3><p>Nothing is installed. Pull the stick and the PC is back to how it was.</p><div class="chips"><i>4 GB RAM or more</i><i>No install</i></div></div>
- <div class="t s3"><h3>Cable just works</h3><p>Network cables connect by themselves. For Wi-Fi, pick your network once on the web page and it reconnects every start. Common Realtek and Intel network chips are included.</p></div>
- <div class="t s2"><h3>Java and Bedrock</h3><p>Paper, Vanilla, Fabric and Forge, from old versions to the newest.</p></div>
- <div class="t s2"><h3>Friends anywhere</h3><p>Turn on the internet link and share one address.</p></div>
- <div class="t s2"><h3>Manage from a phone</h3><p>Console, players, files, backups and settings in one page.</p></div>
+<section id="download" aria-labelledby="h-dl"><h2 id="h-dl">Download</h2><div>
+ <div class="file">
+  <div class="row"><div><strong translate="no">ButterOS.iso</strong><span class="small dim num"><span data-size>649 MB</span>, built <span data-date>5 December 2026</span></span></div><a class="btn primary" href="https://github.com/alamarahuq-max/Butterhosting/releases/download/butteros-wifi/ButterOS.iso" target="_blank" rel="noopener">Download ISO</a></div>
+  <div class="row"><div><strong>Direct link</strong><span class="val" id="url">https://github.com/alamarahuq-max/Butterhosting/releases/download/butteros-wifi/ButterOS.iso</span></div><button class="btn quiet" type="button" data-copy="url">Copy link</button></div>
+  <div class="row"><div><strong>SHA-256</strong><span class="val" id="sha">ba04029f01dfbec43be7c259bf6dc69eecf84e23eb6fa6427a2959a8f8d2d389</span></div><button class="btn quiet" type="button" data-copy="sha">Copy checksum</button></div>
+ </div>
+ <p class="small dim">If the button does nothing, copy the direct link into your browser. To check the file, run <code>certutil -hashfile ButterOS.iso SHA256</code> on Windows, <code>sha256sum ButterOS.iso</code> on Linux or <code>shasum -a 256 ButterOS.iso</code> on a Mac, and compare the result with the line above.</p>
+ <p class="small dim">This build’s Wi-Fi changes pass tests in virtual machines with simulated radios. They have not been tried on every physical adapter. <a href="https://github.com/alamarahuq-max/Butterhosting/releases/tag/butteros-wifi" target="_blank" rel="noopener">All release files</a></p>
 </div></section>
 
-<section id="app"><div class="app"><div><h2>No USB? Run the app.</h2><p class="lead">The Butter app does the same job on the PC you already use. It installs Docker for you and opens the same dashboard.</p></div>
-<div><div class="tabs" role="tablist" aria-label="Operating system"><button role="tab" id="tl" aria-selected="true">Linux and macOS</button><button role="tab" id="tw" aria-selected="false">Windows</button></div>
-<div class="cmd"><code id="cmd">curl -fsSL https://raw.githubusercontent.com/alamarahuq-max/Butterhosting/main/app/install.sh | sh</code><button id="cp" type="button">Copy</button></div>
-<p class="note" id="nt">Paste it into a terminal. It starts the dashboard at 127.0.0.1:8080 when it finishes. The Windows and macOS installers are new and less tested than Linux.</p></div></div></section>
+<section id="install" aria-labelledby="h-in"><h2 id="h-in">Install from a USB stick</h2><div>
+ <ol class="steps">
+  <li><h3>Write the ISO to a stick</h3><p>Use <a href="https://etcher.balena.io/" target="_blank" rel="noopener">balenaEtcher</a>, or <a href="https://rufus.ie/" target="_blank" rel="noopener">Rufus</a> in DD mode. The stick needs 2 GB or more and everything on it is erased.</p></li>
+  <li><h3>Turn off Secure Boot</h3><p>It is in the PC’s BIOS or UEFI settings. ButterOS is not signed.</p></li>
+  <li><h3>Boot from the stick</h3><p>Connect a network cable or Wi-Fi adapter, power on, and open the boot menu (often F12, F11, F9 or Esc). Pick the USB stick.</p></li>
+  <li><h3>Open the address on screen</h3><p>Type it into a browser on the same network. The setup guide creates your first server.</p></li>
+ </ol>
+</div></section>
 
-<section><h2>Questions</h2>
-<details><summary>Does it work over Ethernet?</summary><p>Yes. Plug the cable in before you boot, or any time after. ButterOS finds the network card, asks your router for an address and shows it on screen.</p></details>
-<details><summary>How do I use Wi-Fi?</summary><p>Plug in a USB Wi-Fi adapter, open the Network page in the dashboard, choose your network and type the password once. It reconnects by itself on every start.</p></details>
-<details><summary>How much RAM do I need?</summary><p>The system itself uses under 1 GB. Plan on about 1.5 GB more for each Java server, so 4 GB is a comfortable minimum.</p></details>
-<details><summary>Can I dual boot instead of using a USB?</summary><p>There is a helper script for Linux and a PowerShell script for Windows in the release. They are new, so keep a USB stick as the fallback.</p></details>
-</section>
-</main></div>
+<section id="wifi" aria-labelledby="h-wf"><h2 id="h-wf">Wi-Fi hardware</h2><div>
+ <p>ButterOS uses the Linux 6.18 kernel with the full linux-firmware collection. WPA2 and WPA3 networks work.</p>
+ <dl class="chips">
+  <div><dt>Intel</dt><dd>Built-in laptop and desktop cards</dd></div>
+  <div><dt>Realtek</dt><dd>PCIe cards and USB sticks, including the RTL8188, 8192, 8812AU, 8821AU, 8822BU and 8852BU families</dd></div>
+  <div><dt>MediaTek and Ralink</dt><dd>Most USB and PCIe adapters</dd></div>
+  <div><dt>Qualcomm Atheros</dt><dd>ath9k, ath10k, ath11k and ath12k cards</dd></div>
+  <div><dt>AIC8800 USB sticks</dt><dd>An extra driver is included</dd></div>
+  <div><dt>Broadcom</dt><dd>Chips with open drivers work. Some older laptop chips need firmware that cannot be shipped.</dd></div>
+ </dl>
+ <p class="small dim">No list covers every adapter. If yours is missing, press Alt+F2 on the PC, log in and run <code>butter-net doctor</code>; the report names the chip. A cable or USB tethering from a phone gets you online meanwhile.</p>
+</div></section>
 
-<footer class="ft" id="ft">
+<section id="other" aria-labelledby="h-ot"><h2 id="h-ot">Without a USB stick</h2><div>
+ <div class="alt"><h3>Dual boot on Linux</h3>
+  <p class="dim">Adds ButterOS to your GRUB menu as one file, with no new partition. Needs ext4 or xfs without LVM or encryption, and Secure Boot off.</p>
+  <p><a class="btn quiet" href="https://github.com/alamarahuq-max/Butterhosting/releases/download/butteros-wifi/butter-dualboot-linux.sh" target="_blank" rel="noopener">Download Linux script</a></p>
+  <div class="code"><code id="c1">sudo sh butter-dualboot-linux.sh</code><button class="btn quiet" type="button" data-copy="c1">Copy</button></div></div>
+ <div class="alt"><h3>Dual boot on Windows</h3>
+  <p class="dim">For UEFI PCs with Secure Boot and BitLocker off. This script has not been tested on real Windows, so keep your files backed up. Run it in PowerShell as Administrator.</p>
+  <p><a class="btn quiet" href="https://github.com/alamarahuq-max/Butterhosting/releases/download/butteros-wifi/install-windows.ps1" target="_blank" rel="noopener">Download Windows script</a></p>
+  <div class="code"><code id="c2">powershell -ExecutionPolicy Bypass -File .\install-windows.ps1</code><button class="btn quiet" type="button" data-copy="c2">Copy</button></div></div>
+ <div class="alt"><h3>The Butter app</h3>
+  <p class="dim">Runs the same dashboard inside the system you already use. It installs Docker if needed.</p>
+  <div class="seg" role="group" aria-label="Operating system"><button class="btn quiet" type="button" id="osl" aria-pressed="true">Linux and macOS</button><button class="btn quiet" type="button" id="osw" aria-pressed="false">Windows</button></div>
+  <div class="code"><code id="cmd">curl -fsSL https://raw.githubusercontent.com/alamarahuq-max/Butterhosting/main/app/install.sh | bash</code><button class="btn quiet" type="button" data-copy="cmd">Copy</button></div>
+  <p class="small dim">The dashboard opens at 127.0.0.1:8080. The Windows and macOS installers are less tested than the Linux one.</p></div>
+</div></section>
+
+<section aria-labelledby="h-q"><h2 id="h-q">Questions</h2><div>
+ <details><summary>Does installing erase the PC?</summary><p>Booting from the stick does not. ButterOS runs in RAM. The Install option inside ButterOS erases the disk you choose, after asking you to confirm.</p></details>
+ <details><summary>Where are my worlds saved?</summary><p>In RAM unless you add storage, so they are lost at power off. Label an ext4 partition BUTTER to keep worlds, downloads and your Wi-Fi password.</p></details>
+ <details><summary>How much RAM do I need?</summary><p>The system uses under 1 GB. Allow about 1.5 GB for each Java server, so 4 GB is a sensible minimum.</p></details>
+ <details><summary>How do I join Wi-Fi without a cable?</summary><p>On the PC, press Alt+F2, log in and run <code>butter-wifi</code>.</p></details>
+</div></section>
+<p class="sr" role="status" aria-live="polite" id="live"></p>
+</main>
+<footer id="ft">
  <canvas id="asc" aria-hidden="true"></canvas>
- <div class="fgrid">
-  <div><p>A tiny operating system for Minecraft servers.</p><span class="fpill"><i class="dot"></i>Free to use</span></div>
-  <div><h4>Get it</h4><a href="https://github.com/alamarahuq-max/Butterhosting/releases/download/latest-iso/ButterOS.iso" rel="noopener">Download ISO</a><a href="https://github.com/alamarahuq-max/Butterhosting/releases/download/latest-iso/ButterOS.iso.sha256" rel="noopener">SHA-256</a><a href="#app">Butter app</a></div>
-  <div><h4>Learn</h4><a href="#start">Install steps</a><a href="https://github.com/alamarahuq-max/Butterhosting/releases/tag/latest-iso" rel="noopener">Release notes</a></div>
-  <div><h4>Project</h4><a href="https://github.com/alamarahuq-max/Butterhosting" rel="noopener">GitHub</a><a href="#top">Back to top</a></div>
- </div>
- <div class="w" style="padding:0"><h2 class="wm">
-ButterOS</h2><div class="fb"><span>© 2026 ButterHosting</span><span>Move your mouse over the hands</span></div></div>
+ <div class="w"><span><span translate="no">ButterOS</span>, part of ButterHosting. Made by md imran.</span><span><a href="https://github.com/alamarahuq-max/Butterhosting/releases/tag/butteros-wifi" target="_blank" rel="noopener">Release notes</a><a href="#main">Back to top</a></span></div>
 </footer>
 <script>
 (function(){
-var $=function(i){return document.getElementById(i)},reduce=matchMedia("(prefers-reduced-motion: reduce)").matches,lite=reduce||(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4;
-var C={l:'curl -fsSL https://raw.githubusercontent.com/alamarahuq-max/Butterhosting/main/app/install.sh | sh',w:'irm https://raw.githubusercontent.com/alamarahuq-max/Butterhosting/main/app/install.ps1 | iex'},cmd=$("cmd"),tl=$("tl"),tw=$("tw"),nt=$("nt");
-function tab(w){cmd.textContent=w?C.w:C.l;tw.setAttribute("aria-selected",w);tl.setAttribute("aria-selected",!w);nt.textContent=w?"Open PowerShell and paste it. It installs Node and Docker Desktop with winget, then starts the dashboard at 127.0.0.1:8080. You may need to restart once for Docker.":"Paste it into a terminal. It starts the dashboard at 127.0.0.1:8080 when it finishes. The Windows and macOS installers are new and less tested than Linux."}
-tl.onclick=function(){tab(0)};tw.onclick=function(){tab(1)};
-if(/Win/.test(navigator.platform))tab(1);
-$("cp").onclick=function(){var b=this,t=cmd.textContent;function ok(){b.textContent="Copied";setTimeout(function(){b.textContent="Copy"},1500)}
- try{navigator.clipboard.writeText(t).then(ok,function(){var r=document.createRange();r.selectNodeContents(cmd);var s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent="Selected"})}catch(e){var r=document.createRange();r.selectNodeContents(cmd);var s=getSelection();s.removeAllRanges();s.addRange(r)}};
-/* ---------- footer: living ASCII hands (art supplied by you, 400x123) ---------- */
+var $=function(i){return document.getElementById(i)};
+function select(el){var r=document.createRange();r.selectNodeContents(el);var s=getSelection();s.removeAllRanges();s.addRange(r)}
+[].forEach.call(document.querySelectorAll("[data-copy]"),function(b){
+ var label=b.textContent,t;
+ function say(m){b.textContent=m;$("live").textContent=m;clearTimeout(t);t=setTimeout(function(){b.textContent=label;$("live").textContent=""},2500)}
+ b.addEventListener("click",function(){var el=$(b.getAttribute("data-copy"));function fail(){select(el);say("Selected, now copy")}
+  try{navigator.clipboard.writeText(el.textContent).then(function(){say("Copied")},fail)}catch(e){fail()}})});
+var C={l:"curl -fsSL https://raw.githubusercontent.com/alamarahuq-max/Butterhosting/main/app/install.sh | bash",w:"irm https://raw.githubusercontent.com/alamarahuq-max/Butterhosting/main/app/install.ps1 | iex"};
+function os(w){$("cmd").textContent=w?C.w:C.l;$("osw").setAttribute("aria-pressed",w);$("osl").setAttribute("aria-pressed",!w)}
+$("osl").onclick=function(){os(false)};$("osw").onclick=function(){os(true)};if(/Win/.test(navigator.platform))os(true);
+/* keep size, date and checksum in step with the release; the values in the page are the fallback */
+if(window.fetch)fetch("https://api.github.com/repos/alamarahuq-max/Butterhosting/releases/tags/butteros-wifi").then(function(r){return r.ok?r.json():null}).then(function(j){
+ var a=j&&j.assets.filter(function(x){return x.name==="ButterOS.iso"})[0];if(!a||!/^sha256:[0-9a-f]{64}$/.test(a.digest||""))return;
+ $("sha").textContent=a.digest.slice(7);
+ [].forEach.call(document.querySelectorAll("[data-size]"),function(e){e.textContent=Math.round(a.size/1048576)+" MB"});
+ [].forEach.call(document.querySelectorAll("[data-date]"),function(e){e.textContent=new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"long",year:"numeric"}).format(new Date(a.updated_at))});
+}).catch(function(){});
+/* footer: the ASCII hands (your art); they brighten under the pointer */
 var ART="~400;|~400;|~400;|~400;|~400;|~400;|~400;|~400;|~400;|~400;|~400;|~400;|~400;|~400;|~400;|~400;|~400;|~400;|~400;|~400;|~400;|~400;|~400;|~400;|~400;|~400;|~400;|~400;|~400;|~400;|~400;|~400;|~400;|~400;|~400;|~400;|~383;:::..----:~7;|~373;::::::::::::-------==------|~369;:::::::::::::::----------------|~366;:::::::::::::::-:-----------------|~98;:::::::~255;::::::::::::::::::::-----------------==-|~92;:--:-----------------------~235;::::::::::::::::::::::::------------------===-|~88;----:::::::::::----------------------:~222;::::::::::::::::::::::::::::------------------===---|~85;---:::::::::::::::--------------------------++-=:~210;:::::::::::::::::::::::::::::::--::---------------=-----|~83;---~10;:::::::------------------------------+++--------===------~187;::::::::::::::::::::::::::::::::::::::----------------------|~80;-----::~8;:::::::::----:::-----------:::::::::--------=+***-----------~181;:::::::::::::::-::::::::::::::::::::::::::----------------------|~72;::::--:--------::::::::::::::::::-::::::----------:::~5;:::---------------+=======+~167;::::::::::::::::::::::::::::::::::::::::::::::::::::::--------------------::|~66;::::::::::::::-----------------::-===-:::::::::::::-----::~4;:::::::----::----::--------==+~155;::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::--------------------:|~61;:::::::::::::::---------=======---=========-::::::..:::::------:~6;::::::::-::::::--------==-*=*~147;:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::---:-----::::--::-:::-----|~60;:::::::::::::------=======++++++++++++++++==--::::~6;:::------::~6;::::-----:::::::::::-=====-*****~128;::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::-:::::::::---|~55;:::::::::::::::::-----======++++++++*+************:::::::~7;:::-----:::::::::::------:::::::::---========****++~118;:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::--:::::|~52;::::::::::::::::::-:-====++++++++++++*++++++++++****++-:::::::~7;::-----::::::--------------::::::::----=======****+++-~103;------------::::::::::::::-::::::-:::--------------:::::::::::::::::::::::::::::::::::::::::.:::::~3;::::::::::::------:--|~47;::-::::::::::::::------=====++++*+++++*+++++++++++++********--::::..:~6;::::---:-----++++++++===------:-------:::::::====+++++++~92;:::::::::::--------::::::::----------------=======----------:::::::::::::::::::::::::::::::~14;:.:.::::::::--:----------|~36;::::::::::::-------:::::-:::------===++++++*+++*+++++++++*******++++++**----::::~6;::::--------+++++*++++=----+*-------------:::::::-=====+++~82;:::::::::::::::-:::------::::::::--======================----------:::::-:::::::::::::::::::::::.:~10;::..:::::::::::-:::----------=|~18;:::::::::::::::::::----:--::::::::::::::::::---------===+++++++*++++++*******+++*++*+***#*-------:::~5;:::---------+******----+*#+---------#----:--:::::--====+++~75;:::::::::::::::::::::::::-----:::------=======+++++====++======------:::::::::::::::::::::::::::::::::::::::~5;::::::::::::::::::---------====|~12;:::------::::::::::::::-::-----:::--::::::::::------------==++++++++*++++********+++++++********---------::::.:..:::::----==++#++++++#***###%%--####%%---:----:---=--=+++++~70;:::::::::::::::::::::::::::-----:::-----=========++==++==========----------:::::::::::::::::::::::::::::::::::::::.:::::::::::::::::------========+|~4;:::::::---------:-::::::::::::---::::::::::::-::::::-------------===++++**+++++*******++++++********-~4;:---------:::::::.::::::::==*+#+****##########*#######**########-==-----+++~64;:::::::::::::--:::::::::::::::------=-----++=========+++==+++=+========------------:::::::::::::::::::::::::::::::::::::::::::::::::::::-----=======++++|::::--:::::::------::-::::::::::::::::::::::::::-----:-------------====+++****+++******+++++********-~10;-------------::::::::::::==+***~3;*#**##############**********#===-----+++-~53;:::::::-:::::::::-------:::::::::::::::---===+++++*+=======+++++===++++========---------::-:::::::::::--:-:::::::::::::::::::::::::::::::::::::-----======++++++*|::::------:-::::--:::::::::::::::::::::::::::-------:------------=====++************+************~15;:----==----++-:::::::::::==****~5;*#####*########**#****#####===------+++~31;::-----:-----------:::::::::-----::------=--:::::::-:::::::----=+++******++===++++++=+============------------------------------------::::::::::::::::::::::::::----=--======+++++++**|:::------:-::::::---:-:::::::::::::--::::::::----:--------------====++++***********************~19;----==*---+--::::::::-=====*+*+~4;#############*####%%*####**#=========++~26;::::::---=-:::::::-----~3;::::::--=++++---+++------:-----:::::-:::==++*********++++++++================----------------------============------::-:::::::::::::-::::---========+++++++****|------:::---::::--::::-::::-::-:------::::::------------------======+*************************~22;--+===*--*---:::::-------++++++~3;#######+.+*###*#%##***##***..:=++====++~18;::::-::---====-+++===========-~3;:::::::-++++++++**-:::::-----::::----:--=+++************+++==++++++********+++++++==============+========+===========----:------------------======++++++*+******|--------:-:::::::---:::--:--:--::::--::-::------------------====+++*************************~26;-=-==*+-+-----------------++++##***####+..:**+#####****#***~5;++===+++~13;::::::----++++++*+++++++++++++++++.:::::=::::-+****+*::::::::-------------:-==++***********+++++++++++++++=======+==================+=+++++++++++++++++==+======-===================+++++++**********|----------::::::-:::::-------::------::------------------======++*+***********************=~39;-----------------=++####**##~5;*#####*********~5;=====+++~11;:---=--+++++++++++*-~6;=*********::::==**::--****=::::::::-====----------=+++***************+++++++++++++**+++++++==================++++++++++++++++++++=============+++==++======++***************|------------:::--:--:----------::---:-:----------------======+++*************************~48;----------====+++###+~7;**##*******##+~5;====++++~12;=+++-+++:~25;::====++**--==+::::::::---======-----=--++***********************************+++++++====+=++==+++++++++*+++++++++++++++++++=++====++++====++++++++****************|------------::----------------:::--:----------------=======+=+++*************####******~53;------========++*#:~7;*###*****%%##~7;======~48;==++++++++*+::::::----===***+====+===+***********************************+++++++++++++++++++++++++++*++++**++++++++++++++++++++++++++++++***********************|--------------------------------:--------------===++==++++++******************####***=~57;--==--====+==+++~7;***###*+#*###*~63;+++****::::::---===*******++++*+++**************************+********++++++++++++++++++++++++++****************++++++++++++++++++++**************************|------------------------------------------======++++++++++****************####*##***~61;-----==+++*=+++~7;*#####+***##*~62;++**=::::::---===**************************************+:~10;++++++++++++++++++++++++++++******+++********++++++++**+++***+**************************-..|-------------:----------------------=========+++++++*+**********************##*#**~65;--====#+++**++~8;#**#*****#*~61;-----:::::--===***************************************-~22;:+++++++++++****++++++**++++++++++++++++++++*******+*********************#~8;|---------------:------:------------==+++++++++++***************************##***~68;-*==*#++===**+~7;**###****##~59;-::::---:----*****************************************~71;-++++*****************~14;|--------------:--::--:------------====+==++++********************************~71;+++****+==-+==~7;-**###***##-~56;---=:----++-**********====***************************=~109;|---------------------:-:--::------==+++++++++******************************~73;=*+++*==*=++=~9;**###******~53;::----==:--+++*******-:::::====**+=+***************+++~112;|=---------------::--:::---:-----=-=====+++++****************************~76;++==~5;:=~12;**++..*****~49;:::::::-=::-++++*****#***:::::::-==**=====************+~114;|-------------::------::------------===++++***************************~80;:=~80;:=::---=:::--++++*=---*****:::::====***========+*+++*~116;|-------:::::--:::------------------====+++++**********************~165;::=-==-::-+++++**----+*******-----====***+===+++-~120;|-------::-:::::::-::----=--------===++++***++******************~171;--=++++****+-----*****~3;==*+##=====*+****=~123;|----:::-::::::::::-----------=-====+++++*******************~177;-==*****-==---****+~4;:--=++##~133;|-----:-:-----:-------------========+++++++**************:~179;-==****=-==*****=~6;---++++~134;|----------------------============+++++++*************~181;--==****--====**:~6;---++++~135;|----------------==============++++*+*++************-~183;-==*****---===*+~6;-+****+~136;|-==--===-=-======+++++++===++++**+***************~186;-+******-----++~7;-+++*++~136;|==========+++++++++++++*+++++++++*************~189;--*****--===++~8;-+****-~136;|======*++++++++++*+++++*+++++***************~191;---+***--+++++~9;----*-~136;|=====++*+++++++++++***+++****************~195;---++*=---++-~9;------~136;|=+++++++*********+********************~198;---++++---++~10;------~136;|++***++****************************~201;---++*----++~11;----~137;|********************************~205;--+++---=+~153;|*****************************~209;=+~160;|***##********************~375;|########************:~379;|#**************=~384;|*****#~394;|~400;|~400;|~400;|~400;|~400;|~400;|~400;|~400;|~400;|~400;|~400;|~400;|~400;|~400;|~400;|~400;|~400;|~400;|~400;|~400;|~400;|~400;|~400;|~400;|~400;|~400;|~400;|~400;|~400;|~400;|~400;|~400;";
-var grid=ART.split("|").map(function(r){return r.replace(/~(\d+);/g,function(m,n){return ".".repeat(+n)})}),GR=grid.length,GC=400,SPLIT=197;
-var ft=$("ft"),cv=$("asc"),cx=cv.getContext("2d"),FONT="ui-monospace,Menlo,Consolas,monospace",W,H,dp,sx,rh,fs,x0,y0,layer=[],E=new Float32Array(GR*GC),act={},prog=reduce?1:0,running=false,px=-999,py=-999;
-var cc={":":[255,158,84,.72],"-":[255,158,84,.78],"=":[255,164,92,.85],"+":[255,170,100,.9],"*":[255,182,116,.95],"#":[255,198,140,1],"%":[255,210,160,1]},gl=" .:-=+*#%";
-var FADE=GC*.16;function ef(x){var t=Math.min(1,Math.min(x,GC-1-x)/FADE);return t*t*(3-2*t)}
-function bake(lo,hi){var o=document.createElement("canvas");o.width=W*dp;o.height=H*dp;var g=o.getContext("2d");g.setTransform(dp,0,0,dp,0,0);g.font=fs+"px "+FONT;g.textBaseline="top";
-
- for(var y=0;y<GR;y++)for(var x=lo;x<hi;x++){var c=grid[y].charAt(x),X=x0+x*sx,Y=y0+y*rh;
-  if(c!=="."){var f=ef(x);if(f<.04)continue;var q=cc[c]||cc[":"];g.fillStyle="rgba("+q[0]+","+q[1]+","+q[2]+","+(q[3]*f).toFixed(3)+")";g.fillText(c,X,Y)}}
- return o}
-function size(){var r=ft.getBoundingClientRect();W=r.width;H=r.height;dp=lite?1:Math.min(devicePixelRatio||1,1.5);cv.width=W*dp;cv.height=H*dp;cx.setTransform(dp,0,0,dp,0,0);
- cx.font="100px "+FONT;var ratio=cx.measureText("M").width/100||.6;
- var pad=Math.max(16,Math.min(40,W*.03));sx=Math.max(Math.min((W-2*pad)/GC,H/(GR*(1/ratio))),3.2);fs=sx/ratio;rh=fs;x0=(W-GC*sx)/2;y0=(H-GR*rh)/2-H*.03;
- layer=[bake(0,SPLIT),bake(SPLIT,GC)];draw()}
-function draw(){if(!layer[0])return;cx.clearRect(0,0,W,H);var sh=(1-prog)*GC*sx*.11;
- cx.drawImage(layer[0],-sh,0,W,H);cx.drawImage(layer[1],sh,0,W,H);
- cx.font=fs+"px "+FONT;cx.textBaseline="top";
- for(var k in act){var i=+k,e=E[i]*=.92;if(e<.03){delete act[k];E[i]=0;continue}
-  var x=i%GC,y=(i/GC)|0,c=grid[y].charAt(x),X=x0+x*sx+(x<SPLIT?-sh:sh),Y=y0+y*rh,t=Math.min(1,e*1.3),f=ef(x);if(f<.04)continue;
-  if(e>.55&&Math.random()<.12)c=gl.charAt(Math.max(5,Math.min(9,(e*8+Math.random()*1.6)|0)));
-  cx.fillStyle="rgba(255,"+(190+t*48|0)+","+(110+t*100|0)+","+f.toFixed(3)+")";cx.fillText(c,X,Y)}}
-function poke(){if(px<-500)return;var sh=(1-prog)*GC*sx*.11,R=100;
- for(var h=0;h<2;h++){var off=h?sh:-sh,lo=h?SPLIT:0,hi=h?GC:SPLIT,cxm=(px-x0-off)/sx,cym=(py-y0)/rh,rx=R/sx,ry=R/rh;
-  for(var y=Math.max(0,(cym-ry)|0);y<Math.min(GR,cym+ry);y++)for(var x=Math.max(lo,(cxm-rx)|0);x<Math.min(hi,cxm+rx);x++){
-   if(grid[y].charAt(x)===".")continue;var d=Math.hypot((x-cxm)*sx,(y-cym)*rh)/R;if(d<1){var i=y*GC+x,v=1-d;if(v>E[i]){E[i]=v;act[i]=1}}}}}
-var dirty=true,moved=false,last=0,loopOn=false;
-function loop(t){if(!running){loopOn=false;return}requestAnimationFrame(loop);if(lite&&t-last<34)return;last=t;
- if(moved){poke();moved=false}
- var any=false;for(var q in act){any=true;break}
- if(dirty||any){draw();dirty=false}}
-function ptr(a,b){var r=ft.getBoundingClientRect();px=a-r.left;py=b-r.top;moved=true}
-ft.addEventListener("mousemove",function(e){ptr(e.clientX,e.clientY)});
-ft.addEventListener("mouseleave",function(){px=-999});
-ft.addEventListener("touchmove",function(e){var t=e.touches[0];ptr(t.clientX,t.clientY)},{passive:true});
-ft.addEventListener("touchend",function(){px=-999});
-
-
-size();var rt;addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(size,200)});
-function upd(){var r=ft.getBoundingClientRect();prog=reduce?1:Math.max(0,Math.min(1,(innerHeight*.9-r.top)/(innerHeight*.7)));dirty=true}
-if("IntersectionObserver" in window)new IntersectionObserver(function(es){running=es[0].isIntersecting;if(running&&!loopOn){loopOn=true;dirty=true;loop()}}).observe(ft);else{running=true;loopOn=true;loop()}
-addEventListener("scroll",upd,{passive:true});upd();
+var rows=ART.split("|").map(function(r){return r.replace(/~(\d+);/g,function(m,n){return ".".repeat(+n)})});
+var blank=function(r){return !/[^.]/.test(r)};while(rows.length&&blank(rows[0]))rows.shift();while(rows.length&&blank(rows[rows.length-1]))rows.pop();
+var cv=$("asc"),cx=cv.getContext("2d"),COLS=400,W,H,sx,rh,base,px=-999,py=-999,queued=false;
+function paint(g,x,y,a){var c=rows[y].charAt(x);if(c===".")return;var edge=Math.min(1,Math.min(x,COLS-1-x)/56);g.fillStyle="rgba(255,"+(a>0?214:178)+","+(a>0?120:72)+","+(Math.min(1,.62+a)*edge).toFixed(3)+")";g.fillText(c,x*sx,y*rh)}
+function setup(g,d){g.setTransform(d,0,0,d,0,0);g.font=(sx/.6)+"px ui-monospace,Menlo,Consolas,monospace";g.textBaseline="top"}
+function size(){W=cv.clientWidth;if(!W)return;var d=Math.min(window.devicePixelRatio||1,2);sx=Math.max(W,720)/COLS;rh=sx/.6;H=Math.ceil(rows.length*rh);
+ cv.style.height=H+"px";cv.width=W*d;cv.height=H*d;base=document.createElement("canvas");base.width=cv.width;base.height=cv.height;
+ var g=base.getContext("2d");setup(g,d);g.translate((W-COLS*sx)/2,0);for(var y=0;y<rows.length;y++)for(var x=0;x<COLS;x++)paint(g,x,y,0);setup(cx,d);draw()}
+function draw(){queued=false;cx.clearRect(0,0,W,H);cx.save();cx.setTransform(1,0,0,1,0,0);cx.drawImage(base,0,0);cx.restore();
+ if(px<-500)return;var off=(W-COLS*sx)/2,R=90;
+ for(var y=Math.max(0,(py-R)/rh|0);y<Math.min(rows.length,(py+R)/rh);y++)for(var x=Math.max(0,(px-off-R)/sx|0);x<Math.min(COLS,(px-off+R)/sx);x++){
+  var v=1-Math.hypot(off+x*sx-px,y*rh-py)/R;if(v>0)paint(cx,x,y,v)}}
+function req(){if(!queued){queued=true;requestAnimationFrame(draw)}}
+cv.addEventListener("pointermove",function(e){var r=cv.getBoundingClientRect();px=e.clientX-r.left;py=e.clientY-r.top;req()});
+cv.addEventListener("pointerleave",function(){px=-999;req()});
+var rt;addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(size,150)});size();
 })();
 </script>
 </body></html>

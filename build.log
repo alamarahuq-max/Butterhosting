@@ -1,0 +1,286 @@
+Unable to find image 'alpine:3.24' locally
+3.24: Pulling from library/alpine
+881fc932939e: Pulling fs layer
+881fc932939e: Download complete
+86ff264fe568: Download complete
+c35a7d82b8fa: Download complete
+881fc932939e: Pull complete
+Digest: sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+Status: Downloaded newer image for alpine:3.24
+== packages for the build
+== build user + signing key
+== aports (profile scripts), branch 3.24-stable
+Cloning into '/home/build/aports'...
+fatal: unable to access 'https://gitlab.alpinelinux.org/alpine/aports.git/': The requested URL returned error: 418
+Cloning into '/home/build/aports'...
+Updating files:  62% (14787/23541)Updating files:  63% (14831/23541)Updating files:  64% (15067/23541)Updating files:  65% (15302/23541)Updating files:  66% (15538/23541)Updating files:  67% (15773/23541)Updating files:  68% (16008/23541)Updating files:  69% (16244/23541)Updating files:  70% (16479/23541)Updating files:  71% (16715/23541)Updating files:  72% (16950/23541)Updating files:  73% (17185/23541)Updating files:  74% (17421/23541)Updating files:  75% (17656/23541)Updating files:  76% (17892/23541)Updating files:  77% (18127/23541)Updating files:  78% (18362/23541)Updating files:  79% (18598/23541)Updating files:  80% (18833/23541)Updating files:  81% (19069/23541)Updating files:  82% (19304/23541)Updating files:  83% (19540/23541)Updating files:  84% (19775/23541)Updating files:  85% (20010/23541)Updating files:  86% (20246/23541)Updating files:  87% (20481/23541)Updating files:  88% (20717/23541)Updating files:  89% (20952/23541)Updating files:  90% (21187/23541)Updating files:  91% (21423/23541)Updating files:  92% (21658/23541)Updating files:  93% (21894/23541)Updating files:  94% (22129/23541)Updating files:  95% (22364/23541)Updating files:  96% (22600/23541)Updating files:  97% (22835/23541)Updating files:  98% (23071/23541)Updating files:  99% (23306/23541)Updating files: 100% (23541/23541)Updating files: 100% (23541/23541), done.
+   cloudflared downloaded
+   bore downloaded
+== extra Wi-Fi drivers (best effort)
+   headers: /usr/src/linux-headers-6.18.66-0-lts  kernel: 6.18.66-0-lts
+   AIC8800: built
+   8188eu fallback: not built (the kernel driver is still there)
+core/rtw_cmd.c:17:10: fatal error: drv_types.h: No such file or directory
+core/rtw_security.c:17:10: fatal error: drv_types.h: No such file or directory
+core/rtw_debug.c:17:10: fatal error: drv_types.h: No such file or directory
+core/rtw_io.c:47:10: fatal error: drv_types.h: No such file or directory
+== initramfs: boot from an ISO file on an existing disk (dual-boot)
+init patched
+== mkimage
+OK: 0 B in 0 packages
+v3.24.4-272-g271f7eddc5f [https://dl-cdn.alpinelinux.org/alpine/v3.24/main]
+v3.24.4-270-ge21af421cbb [https://dl-cdn.alpinelinux.org/alpine/v3.24/community]
+OK: 28674 distinct packages available
+>>> mkimage-x86_64: Building butteros
+>>> mkimage-x86_64: --> kernel x86_64 lts 1a7c39469a2bcbe7195c275c2b0582f953b852d6 linux-lts linux-firmware wireless-regdb xtables-addons-lts
+depmod: ERROR: fstatat(3, vmlinuz): No such file or directory
+Parallel mksquashfs: Using 4 processors
+Creating 4.0 filesystem on /tmp/update-kernel.avuNoy/boot/modloop-lts, block size 131072.
+[/                                                           ]     0/20837   0%[=====/                                                      ]  1900/22004   8%[=======|                                                    ]  2800/22004  12%[===============-                                            ]  5700/22004  25%[==========================-                                 ]  9700/22004  44%[============================-                               ] 10500/22004  47%[=============================\                              ] 11100/22004  50%[===================================-                        ] 13200/22004  59%[========================================-                   ] 15200/22004  69%[============================================/               ] 16500/22004  74%[========================================================-   ] 21100/22004  95%[===========================================================\] 22004/22004 100%
+
+Exportable Squashfs 4.0 filesystem, xz compressed, data block size 131072
+	compressed data, compressed metadata, compressed fragments,
+	compressed xattrs, compressed ids
+	duplicates are removed
+Filesystem size 300923.01 Kbytes (293.87 Mbytes)
+	15.16% of uncompressed filesystem size (1984886.79 Kbytes)
+Inode table size 68662 bytes (67.05 Kbytes)
+	20.72% of uncompressed inode table size (331448 bytes)
+Directory table size 74806 bytes (73.05 Kbytes)
+	29.89% of uncompressed directory table size (250272 bytes)
+Number of duplicate files found 1460
+Number of inodes 8509
+Number of files 7384
+Number of fragments 1825
+Number of symbolic links 6
+Number of device nodes 0
+Number of fifo nodes 0
+Number of socket nodes 0
+Number of directories 1119
+Number of hard-links 0
+Number of ids (unique uids + gids) 1
+Number of uids 1
+	root (0)
+Number of gids 1
+	root (0)
+Signing: /tmp/update-kernel.avuNoy/boot/modloop-lts
+>>> mkimage-x86_64: --> apks x86_64 c2fbf41926048ee644eefed8fcce612343bba452
+Downloading acl-libs-2.3.2-r1
+Downloading ada-libs-4.0.0-r0
+Downloading agetty-2.42.3-r1
+Downloading agetty-openrc-0.63.2-r0
+Downloading alpine-base-3.24.4-r0
+Downloading alpine-baselayout-3.7.2-r1
+Downloading alpine-baselayout-data-3.7.2-r1
+Downloading alpine-conf-3.22.0-r0
+Downloading alpine-keys-2.6-r0
+Downloading alpine-release-3.24.4-r0
+Downloading apk-cron-1.0-r3
+Downloading apk-tools-3.0.11-r0
+Downloading blkid-2.42.3-r1
+Downloading bonding-2.6-r5
+Downloading bridge-1.5-r5
+Downloading brotli-libs-1.2.1-r0
+Downloading busybox-1.37.0-r32
+Downloading busybox-binsh-1.37.0-r32
+Downloading busybox-extras-1.37.0-r32
+Downloading busybox-mdev-openrc-1.37.0-r32
+Downloading busybox-openrc-1.37.0-r32
+Downloading busybox-suid-1.37.0-r32
+Downloading c-ares-1.34.9-r0
+Downloading ca-certificates-20261020-r0
+Downloading ca-certificates-bundle-20261020-r0
+Downloading cfdisk-2.42.3-r1
+Downloading chrony-4.8-r7
+Downloading chrony-common-4.8-r7
+Downloading chrony-openrc-4.8-r7
+Downloading containerd-2.3.7-r0
+Downloading containerd-openrc-2.3.7-r0
+Downloading curl-8.23.0-r0
+Downloading dbus-libs-1.16.2-r2
+Downloading device-mapper-2.03.35-r3
+Downloading device-mapper-libs-2.03.35-r3
+Downloading device-mapper-udev-2.03.35-r3
+Downloading dhcpcd-10.5.2-r1
+Downloading dhcpcd-openrc-10.5.2-r1
+Downloading dialog-1.3.20260107-r1
+Downloading dmesg-2.42.3-r1
+Downloading doas-6.8.2-r8
+Downloading docker-29.9.3-r1
+Downloading docker-cli-29.9.3-r1
+Downloading docker-cli-buildx-0.38.1-r0
+Downloading docker-engine-29.9.3-r1
+Downloading docker-openrc-29.9.3-r1
+Downloading dosfstools-4.2-r2
+Downloading e2fsprogs-1.47.4-r0
+Downloading e2fsprogs-extra-1.47.4-r0
+Downloading e2fsprogs-libs-1.47.4-r0
+Downloading ethtool-7.0-r0
+Downloading eudev-3.2.14-r6
+Downloading eudev-libs-3.2.14-r6
+Downloading eudev-openrc-3.2.14-r6
+Downloading exfatprogs-1.4.1-r0
+Downloading findmnt-2.42.3-r1
+Downloading flock-2.42.3-r1
+Downloading font-terminus-4.49.1-r4
+Downloading fstrim-2.42.3-r1
+Downloading glib-2.88.4-r0
+Downloading hexdump-2.42.3-r1
+Downloading hwdata-pci-0.408-r0
+Downloading hwdata-usb-0.408-r0
+Downloading icu-data-en-78.1-r0
+Downloading icu-libs-78.1-r0
+Downloading ifupdown-ng-0.13.0-r0
+Downloading ifupdown-ng-ethtool-0.13.0-r0
+Downloading ifupdown-ng-ppp-0.13.0-r0
+Downloading ifupdown-ng-wifi-0.13.0-r0
+Downloading iptables-1.8.13-r0
+Downloading iptables-openrc-1.8.13-r0
+Downloading iw-6.17-r0
+Downloading jq-1.8.2-r0
+Downloading kbd-bkeymaps-2.8.0-r0
+Downloading kmod-libs-34.2-r1
+Downloading libapk-3.0.11-r0
+Downloading libblkid-2.42.3-r1
+Downloading libcap-ng-0.8.5-r2
+Downloading libcap2-2.78-r0
+Downloading libcom_err-1.47.4-r0
+Downloading libcrypto3-3.5.10-r0
+Downloading libcurl-8.23.0-r0
+Downloading libeconf-0.8.3-r0
+Downloading libedit-20260508.3.1-r1
+Downloading libfdisk-2.42.3-r1
+Downloading libffi-3.8.2-r0
+Downloading libgcc-15.2.0-r5
+Downloading libidn2-2.3.8-r0
+Downloading libintl-1.0-r0
+Downloading libmnl-1.0.5-r2
+Downloading libmount-2.42.3-r1
+Downloading libncursesw-6.6_p20260516-r0
+Downloading libnftnl-1.3.1-r0
+Downloading libnl3-3.11.0-r0
+Downloading libpcap-1.10.7-r0
+Downloading libpsl-0.21.5-r3
+Downloading libseccomp-2.6.1-r0
+Downloading libsmartcols-2.42.3-r1
+Downloading libssl3-3.5.10-r0
+Downloading libstdc++-15.2.0-r5
+Downloading libunistring-1.4.2-r0
+Downloading libusb-1.0.30-r0
+Downloading libuuid-2.42.3-r1
+Downloading libxtables-1.8.13-r0
+Downloading libxxhash-0.8.3-r1
+Downloading linux-pam-1.7.1-r2
+Downloading log_proxy-0.7.4-r0
+Downloading logger-2.42.3-r1
+Downloading losetup-2.42.3-r1
+Downloading lsblk-2.42.3-r1
+Downloading lscpu-2.42.3-r1
+Downloading lz4-libs-1.10.0-r1
+Downloading mcookie-2.42.3-r1
+Downloading mdev-conf-4.10-r0
+Downloading mount-2.42.3-r1
+Downloading musl-1.2.6-r3
+Downloading musl-utils-1.2.6-r3
+Downloading ncurses-terminfo-base-6.6_p20260516-r0
+Downloading network-extras-2.1-r0
+Downloading nghttp2-libs-1.70.0-r0
+Downloading nodejs-24.22.3-r0
+Downloading oniguruma-6.9.10-r0
+Downloading openntpd-6.8_p1-r12
+Downloading openntpd-openrc-6.8_p1-r12
+Downloading openrc-0.63.2-r0
+Downloading openrc-user-0.63.2-r0
+Downloading openssh-10.3_p1-r2
+Downloading openssh-client-common-10.3_p1-r2
+Downloading openssh-client-default-10.3_p1-r2
+Downloading openssh-keygen-10.3_p1-r2
+Downloading openssh-server-10.3_p1-r2
+Downloading openssh-server-common-10.3_p1-r2
+Downloading openssh-server-common-openrc-10.3_p1-r2
+Downloading openssh-sftp-server-10.3_p1-r2
+Downloading openssl-3.5.10-r0
+Downloading parted-3.7-r0
+Downloading partx-2.42.3-r1
+Downloading pciutils-3.15.0-r0
+Downloading pciutils-libs-3.15.0-r0
+Downloading pcre2-10.49-r0
+Downloading pcsc-lite-libs-2.4.0-r4
+Downloading popt-1.19-r4
+Downloading ppp-atm-2.5.3-r0
+Downloading ppp-chat-2.5.3-r0
+Downloading ppp-daemon-2.5.3-r0
+Downloading ppp-l2tp-2.5.3-r0
+Downloading ppp-minconn-2.5.3-r0
+Downloading ppp-openrc-2.5.3-r0
+Downloading ppp-passwordfd-2.5.3-r0
+Downloading ppp-pppoe-2.5.3-r0
+Downloading ppp-radius-2.5.3-r0
+Downloading ppp-winbind-2.5.3-r0
+Downloading readline-8.3.3-r1
+Downloading rsync-3.5.2-r1
+Downloading rsync-openrc-3.5.2-r1
+Downloading runc-1.4.4-r0
+Downloading runuser-2.42.3-r1
+Downloading scanelf-1.3.9-r1
+Downloading setarch-2.42.3-r1
+Downloading setpriv-2.42.3-r1
+Downloading sfdisk-2.42.3-r1
+Downloading simdjson-4.2.4-r0
+Downloading simdutf-9.0.0-r0
+Downloading skalibs-libs-2.15.0.0-r0
+Downloading sqlite-libs-3.53.4-r0
+Downloading ssl_client-1.37.0-r32
+Downloading tini-static-0.19.0-r3
+Downloading tiny-cloud-3.4.2-r0
+Downloading tiny-cloud-nocloud-3.4.2-r0
+Downloading tiny-cloud-openrc-3.4.2-r0
+Downloading tzdata-2026f-r0
+Downloading udev-init-scripts-35-r1
+Downloading udev-init-scripts-openrc-35-r1
+Downloading umount-2.42.3-r1
+Downloading usb-modeswitch-2.6.1-r5
+Downloading usbutils-019-r0
+Downloading util-linux-2.42.3-r1
+Downloading util-linux-misc-2.42.3-r1
+Downloading util-linux-openrc-2.42.3-r1
+Downloading utmps-libs-0.1.3.3-r0
+Downloading uuidgen-2.42.3-r1
+Downloading vlan-2.3-r1
+Downloading wget-1.25.0-r3
+Downloading wipefs-2.42.3-r1
+Downloading wireless-tools-30_pre9-r5
+Downloading wireless-tools-libs-30_pre9-r5
+Downloading wpa_supplicant-2.11-r4
+Downloading wpa_supplicant-openrc-2.11-r4
+Downloading xz-libs-5.8.5-r0
+Downloading yaml-0.2.5-r2
+Downloading yx-1.0.2-r0
+Downloading zlib-1.4-r0
+Downloading zstd-libs-1.6.0-r1
+Index has 193 packages (of which 193 are new)
+>>> Signed /tmp/mkimage.7Ef0Lr/apks_x86_64_c2fbf41926048ee644eefed8fcce612343bba452.work/apks/x86_64/APKINDEX.tar.gz
+>>> mkimage-x86_64: --> apkovl alpine 4786da29a77ad64371322097662749bbe55b629a
+>>> mkimage-x86_64: Generating alpine.apkovl.tar.gz
+>>> mkimage-x86_64: --> syslinux 797299841e31c2bbde3b5b3800755269825908a2
+>>> mkimage-x86_64: --> syslinux_cfg boot/syslinux/syslinux.cfg 1075dc281203767ddbdc956e9eaaae7e9906f24a
+>>> mkimage-x86_64: --> grub_cfg boot/grub/grub.cfg b0d9bbf7f911ccc7b13acfa5ae3bb72ba4ee02ba
+>>> mkimage-x86_64: --> grub_efi x86_64-efi bootx64.efi 299763d8c8232d52ff07f91ec2009e99134667ba
+>>> mkimage-x86_64: Creating alpine-butteros-butteros-x86_64.iso
+xorriso 1.5.8 : RockRidge filesystem manipulator, libburnia project.
+
+xorriso : NOTE : Environment variable SOURCE_DATE_EPOCH encountered with value 1796519816
+Images generated in /work/out
+== branded boot menus: /work/out/alpine-butteros-butteros-x86_64.iso
+kernel args: modules=loop,squashfs,sd-mod,usb-storage  usbcore.autosuspend=-1
+kernel=/boot/vmlinuz-lts initrd=/boot/initramfs-lts
+Media current: stdio file, overwriteable
+Media status : is written , is appendable
+Boot record  : El Torito , MBR isohybrid cyl-align-on GPT
+Media summary: 1 session, 332256 data blocks,  649m data, 84.6g free
+Volume id    : 'alpine-butteros butteros x86_64'
+branded ISO written: /work/out/ButterOS.iso
+total 650M
+-rw-r--r-- 1 root root 650M Dec  6 05:33 ButterOS.iso
+-rw-r--r-- 1 root root   79 Dec  6 05:33 ButterOS.iso.sha256
+drwxr-xr-x 2 root root 4.0K Dec  6 05:33 diag

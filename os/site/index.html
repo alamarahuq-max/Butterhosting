@@ -24,18 +24,18 @@ a{color:inherit;text-underline-offset:3px}a:hover{text-decoration:none;backgroun
 .bar nav{display:flex;flex-wrap:wrap;gap:0 22px}.bar a{line-height:44px;text-decoration:none;padding:0 2px}.bar a:hover{text-decoration:none}
 .bar .r{color:var(--dim);line-height:44px}
 /* giant fitted word (same idea as the Tapofoots banner) */
-.banner{width:100%;padding:8px 12px 0;text-align:center;position:relative}
-h1.fit{display:inline-block;white-space:nowrap;margin:0;font:400 17vw/1 "NType82","Helvetica Neue",Arial,sans-serif;letter-spacing:-.02em;position:relative}
+.banner{width:100%;padding:6px 12px 0;line-height:0;text-align:center;position:relative}
+h1.fit{display:inline-block;line-height:.86;white-space:nowrap;margin:0;font:400 17vw/.86 "NType82","Helvetica Neue",Arial,sans-serif;letter-spacing:-.02em;position:relative}
 .gl-on h1.fit{color:transparent}
 .fx{position:absolute;pointer-events:none;z-index:1}
 #veil{position:fixed;inset:0;z-index:1000;background:var(--ink);display:none}
 .js #veil{display:grid;animation:vf 0s linear 4s forwards}
 #veil i{display:block;background:var(--ink);width:calc(100% + 1px);height:calc(100% + 1px);transform-origin:100% 50%}
 @keyframes vf{to{opacity:0;visibility:hidden;pointer-events:none}}
-.lede{font-size:16px;max-width:60ch;margin:28px 0 0}
+.lede{font-size:16px;max-width:62ch;margin:20px 0 0}
 .meta{color:var(--dim);margin:6px 0 0}
 /* sections: label left, content right, 1px rules */
-section{display:grid;grid-template-columns:minmax(120px,1fr) 3fr;gap:16px var(--gut);border-top:1px solid var(--line);padding:28px 0 56px;margin-top:64px;scroll-margin-top:8px}
+section{display:grid;grid-template-columns:minmax(120px,1fr) 3fr;gap:16px var(--gut);border-top:1px solid var(--line);padding:24px 0 40px;margin-top:48px;scroll-margin-top:8px}
 section>h2{font:inherit;margin:0}section>div{min-width:0}
 h3{font:inherit;margin:0 0 4px;text-decoration:underline;text-underline-offset:3px}
 p{margin:0 0 14px;max-width:68ch}.dim{color:var(--dim)}.small{font-size:13px}
@@ -52,10 +52,10 @@ code{font:inherit}
 ol.steps{list-style:none;margin:0;padding:0;counter-reset:s}ol.steps li{counter-increment:s;display:grid;grid-template-columns:32px minmax(0,1fr);padding:0 0 22px}ol.steps li::before{content:counter(s) ".";color:var(--dim)}
 ol.steps h3,ol.steps p{grid-column:2}ol.steps p{margin:0;color:var(--dim)}
 .alt+.alt{margin-top:36px}.seg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.seg .b[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
-details{border-bottom:1px solid var(--ink)}details:first-of-type{border-top:1px solid var(--ink)}summary{cursor:pointer;padding:12px 0;min-height:44px}details p{color:var(--dim)}
+details{border-bottom:1px solid var(--ink)}details:first-of-type{border-top:1px solid var(--ink)}details[open]{padding-bottom:6px}summary{cursor:pointer;padding:12px 0;min-height:44px}details p{color:var(--dim)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 footer{border-top:1px solid var(--ink);margin-top:24px;overflow:hidden}footer canvas{display:block;width:100%}
-footer .w{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px;padding-block:14px 22px;border-top:1px solid var(--ink)}footer a{margin-left:18px}
+footer .w{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px;padding-block:14px 22px;border-top:1px solid var(--ink)}footer nav{display:flex;flex-wrap:wrap;gap:0 22px}footer a{line-height:44px;text-decoration:none}footer a:hover{text-decoration:none}
 @media(max-width:820px){section{grid-template-columns:minmax(0,1fr);gap:12px;margin-top:44px}}
 @media(max-width:560px){.row{grid-template-columns:minmax(0,1fr)}.row>.b{justify-self:start}.tbl div{grid-template-columns:minmax(0,1fr)}.bar .r{display:none}.bar nav{gap:0 14px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#veil{display:none!important}.b,.b:hover{transition:none;transform:none;box-shadow:none}}
@@ -64,11 +64,9 @@ footer .w{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px
 </head><body>
 <div id="veil" aria-hidden="true"></div>
 <a class="skip" href="#main">skip to content</a>
-<header class="bar"><div class="w"><nav aria-label="Page"><a href="#download">download</a><a href="#install">install</a><a href="#wifi">wi-fi</a><a href="#other">without usb</a><a href="https://github.com/alamarahuq-max/Butterhosting" target="_blank" rel="noopener">github</a></nav><span class="r">free / java + bedrock</span></div></header>
 <div class="banner"><h1 class="fit" id="fit" translate="no">ButterOS</h1></div>
 <main id="main" class="w">
-<p class="lede">Boot an old PC from a USB stick, then set up and run Minecraft servers from your phone or laptop.</p>
-<p class="meta"><span data-size>649 MB</span> / 64-bit Intel and AMD / 4 GB RAM or more</p>
+<p class="lede">Boot an old PC from a USB stick, then run Minecraft servers on it from your phone or laptop. <span class="dim">Free. <span data-size>649 MB</span>, 64-bit Intel or AMD, 4 GB RAM or more.</span></p>
 
 <section id="download" aria-labelledby="h-dl"><h2 id="h-dl">download</h2><div>
  <div class="rows">
@@ -76,59 +74,35 @@ footer .w{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px
   <div class="row"><div><b>direct link</b><span class="val" id="url">https://github.com/alamarahuq-max/Butterhosting/releases/download/butteros-wifi/ButterOS.iso</span></div><button class="b" type="button" data-copy="url">copy link</button></div>
   <div class="row"><div><b>sha-256</b><span class="val" id="sha">756b4a18e97555e28da05218d03064560ef46d2b373a3c5d2ecddbfb73881f4b</span></div><button class="b" type="button" data-copy="sha">copy checksum</button></div>
  </div>
- <p class="small dim">If the button does nothing, copy the direct link into your browser. To check the file, run <code>certutil -hashfile ButterOS.iso SHA256</code> on Windows, <code>sha256sum ButterOS.iso</code> on Linux or <code>shasum -a 256 ButterOS.iso</code> on a Mac, and compare it with the line above.</p>
- <p class="small dim">The Wi-Fi changes in this build pass tests in virtual machines with simulated radios. They have not been tried on every physical adapter. <a href="https://github.com/alamarahuq-max/Butterhosting/releases/tag/butteros-wifi" target="_blank" rel="noopener">all release files</a></p>
+ <p class="small dim">Check it with <code>sha256sum ButterOS.iso</code> (Linux), <code>shasum -a 256 ButterOS.iso</code> (Mac) or <code>certutil -hashfile ButterOS.iso SHA256</code> (Windows). Wi-Fi is tested on simulated radios only, not every real adapter.</p>
 </div></section>
 
-<section id="install" aria-labelledby="h-in"><h2 id="h-in">install from usb</h2><div>
+<section id="install" aria-labelledby="h-in"><h2 id="h-in">install</h2><div>
  <ol class="steps">
-  <li><h3>Write the ISO to a stick</h3><p>Use <a href="https://etcher.balena.io/" target="_blank" rel="noopener">balenaEtcher</a>, or <a href="https://rufus.ie/" target="_blank" rel="noopener">Rufus</a> in DD mode. The stick needs 2 GB or more and everything on it is erased.</p></li>
-  <li><h3>Turn off Secure Boot</h3><p>It is in the PC's BIOS or UEFI settings. ButterOS is not signed.</p></li>
-  <li><h3>Boot from the stick</h3><p>Connect a network cable or Wi-Fi adapter, power on, and open the boot menu (often F12, F11, F9 or Esc). Pick the USB stick.</p></li>
-  <li><h3>Open the address on screen</h3><p>Type it into a browser on the same network. The setup guide creates your first server.</p></li>
+  <li><h3>Write the ISO to a USB stick</h3><p>Use <a href="https://etcher.balena.io/" target="_blank" rel="noopener">balenaEtcher</a> or <a href="https://rufus.ie/" target="_blank" rel="noopener">Rufus</a> in DD mode. 2 GB or more. It erases the stick.</p></li>
+  <li><h3>Turn off Secure Boot</h3><p>In the PC's BIOS or UEFI settings.</p></li>
+  <li><h3>Boot from the stick</h3><p>Plug in a cable or Wi-Fi adapter, open the boot menu (F12, F11, F9 or Esc) and pick the stick.</p></li>
+  <li><h3>Open the address on screen</h3><p>Type it into a browser on the same network. The setup guide makes your first server.</p></li>
  </ol>
+ <p class="small dim">Wi-Fi: Intel, Realtek, MediaTek, Ralink, Atheros and AIC8800 adapters work. If yours doesn't, press Alt+F2, log in and run <code>butter-net doctor</code>. Worlds live in RAM; label an ext4 partition BUTTER to keep them.</p>
 </div></section>
 
-<section id="wifi" aria-labelledby="h-wf"><h2 id="h-wf">wi-fi hardware</h2><div>
- <p>Linux 6.18 with the full linux-firmware collection. WPA2 and WPA3 networks work.</p>
- <dl class="tbl">
-  <div><dt>Intel</dt><dd>Built-in laptop and desktop cards</dd></div>
-  <div><dt>Realtek</dt><dd>PCIe cards and USB sticks, including the RTL8188, 8192, 8812AU, 8821AU, 8822BU and 8852BU families</dd></div>
-  <div><dt>MediaTek, Ralink</dt><dd>Most USB and PCIe adapters</dd></div>
-  <div><dt>Qualcomm Atheros</dt><dd>ath9k, ath10k, ath11k and ath12k cards</dd></div>
-  <div><dt>AIC8800</dt><dd>USB sticks, with an extra driver included</dd></div>
-  <div><dt>Broadcom</dt><dd>Chips with open drivers work. Some older laptop chips need firmware that cannot be shipped.</dd></div>
- </dl>
- <p class="small dim">No list covers every adapter. If yours is missing, press Alt+F2 on the PC, log in and run <code>butter-net doctor</code>; the report names the chip. A cable or USB tethering from a phone gets you online meanwhile.</p>
-</div></section>
-
-<section id="other" aria-labelledby="h-ot"><h2 id="h-ot">without a usb stick</h2><div>
- <div class="alt"><h3>Dual boot on Linux</h3>
-  <p class="dim">Adds ButterOS to your GRUB menu as one file, with no new partition. Needs ext4 or xfs without LVM or encryption, and Secure Boot off.</p>
-  <p><a class="b" href="https://github.com/alamarahuq-max/Butterhosting/releases/download/butteros-wifi/butter-dualboot-linux.sh" target="_blank" rel="noopener">download linux script</a></p>
-  <div class="code"><code id="c1">sudo sh butter-dualboot-linux.sh</code><button class="b" type="button" data-copy="c1">copy</button></div></div>
- <div class="alt"><h3>Dual boot on Windows</h3>
-  <p class="dim">For UEFI PCs with Secure Boot and BitLocker off. Not tested on real Windows, so keep your files backed up. Run it in PowerShell as Administrator.</p>
-  <p><a class="b" href="https://github.com/alamarahuq-max/Butterhosting/releases/download/butteros-wifi/install-windows.ps1" target="_blank" rel="noopener">download windows script</a></p>
-  <div class="code"><code id="c2">powershell -ExecutionPolicy Bypass -File .\install-windows.ps1</code><button class="b" type="button" data-copy="c2">copy</button></div></div>
- <div class="alt"><h3>The Butter app</h3>
-  <p class="dim">Runs the same dashboard inside the system you already use. It installs Docker if needed.</p>
+<section id="other" aria-labelledby="h-ot"><h2 id="h-ot">no usb stick</h2><div>
+ <details><summary>Dual boot on Linux</summary><p>One file added to GRUB, no new partition. Needs ext4 or xfs without LVM or encryption, and Secure Boot off.</p>
+  <p><a class="b" href="https://github.com/alamarahuq-max/Butterhosting/releases/download/butteros-wifi/butter-dualboot-linux.sh" target="_blank" rel="noopener">download script</a></p>
+  <div class="code"><code id="c1">sudo sh butter-dualboot-linux.sh</code><button class="b" type="button" data-copy="c1">copy</button></div></details>
+ <details><summary>Dual boot on Windows</summary><p>UEFI PCs with Secure Boot and BitLocker off. Untested on real Windows, so back up first. Run in PowerShell as Administrator.</p>
+  <p><a class="b" href="https://github.com/alamarahuq-max/Butterhosting/releases/download/butteros-wifi/install-windows.ps1" target="_blank" rel="noopener">download script</a></p>
+  <div class="code"><code id="c2">powershell -ExecutionPolicy Bypass -File .\install-windows.ps1</code><button class="b" type="button" data-copy="c2">copy</button></div></details>
+ <details><summary>The Butter app</summary><p>The same dashboard inside your current system. Installs Docker if needed, opens at 127.0.0.1:8080.</p>
   <div class="seg" role="group" aria-label="Operating system"><button class="b" type="button" id="osl" aria-pressed="true">linux, macos</button><button class="b" type="button" id="osw" aria-pressed="false">windows</button></div>
-  <div class="code"><code id="cmd">curl -fsSL https://raw.githubusercontent.com/alamarahuq-max/Butterhosting/main/app/install.sh | bash</code><button class="b" type="button" data-copy="cmd">copy</button></div>
-  <p class="small dim">The dashboard opens at 127.0.0.1:8080. The Windows and macOS installers are less tested than the Linux one.</p></div>
-</div></section>
-
-<section aria-labelledby="h-q"><h2 id="h-q">questions</h2><div>
- <details><summary>Does installing erase the PC?</summary><p>Booting from the stick does not. ButterOS runs in RAM. The Install option inside ButterOS erases the disk you choose, after asking you to confirm.</p></details>
- <details><summary>Where are my worlds saved?</summary><p>In RAM unless you add storage, so they are lost at power off. Label an ext4 partition BUTTER to keep worlds, downloads and your Wi-Fi password.</p></details>
- <details><summary>How much RAM do I need?</summary><p>The system uses under 1 GB. Allow about 1.5 GB for each Java server, so 4 GB is a sensible minimum.</p></details>
- <details><summary>How do I join Wi-Fi without a cable?</summary><p>On the PC, press Alt+F2, log in and run <code>butter-wifi</code>.</p></details>
+  <div class="code"><code id="cmd">curl -fsSL https://raw.githubusercontent.com/alamarahuq-max/Butterhosting/main/app/install.sh | bash</code><button class="b" type="button" data-copy="cmd">copy</button></div></details>
 </div></section>
 <p class="sr" role="status" aria-live="polite" id="live"></p>
 </main>
 <footer id="ft">
  <canvas id="asc" aria-hidden="true"></canvas>
- <div class="w"><span><span translate="no">ButterOS</span>, part of ButterHosting. Made by md imran.</span><span><a href="https://github.com/alamarahuq-max/Butterhosting/releases/tag/butteros-wifi" target="_blank" rel="noopener">release notes</a><a href="#main">back to top</a></span></div>
+ <div class="w"><nav aria-label="Page"><a href="#download">download</a><a href="#install">install</a><a href="#other">no usb stick</a><a href="https://github.com/alamarahuq-max/Butterhosting" target="_blank" rel="noopener">github</a><a href="https://github.com/alamarahuq-max/Butterhosting/releases/tag/butteros-wifi" target="_blank" rel="noopener">release notes</a></nav><span><span translate="no">ButterOS</span>, part of ButterHosting. Made by md imran.</span></div>
 </footer>
 <script>
 (function(){
@@ -206,11 +180,21 @@ function setup(g,d){g.setTransform(d,0,0,d,0,0);g.font=(sx/.6)+"px "+getComputed
 function size(){W=cv.clientWidth;if(!W)return;var d=Math.min(devicePixelRatio||1,2),col=ink();sx=Math.max(W,720)/COLS;rh=sx/.6;H=Math.ceil(rows.length*rh);
  cv.style.height=H+"px";cv.width=W*d;cv.height=H*d;base=document.createElement("canvas");base.width=cv.width;base.height=cv.height;
  var g=base.getContext("2d");setup(g,d);g.translate((W-COLS*sx)/2,0);for(var y=0;y<rows.length;y++)for(var x=0;x<COLS;x++)paint(g,x,y,false,col);setup(cx,d);draw()}
-function draw(){queued=false;cx.save();cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;cx.clearRect(0,0,cv.width,cv.height);cx.drawImage(base,0,0);cx.restore();
+var T0=performance.now(),mv=!reduce,raf=0;
+function draw(){queued=false;var t=(performance.now()-T0)/1000;cx.save();cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;cx.clearRect(0,0,cv.width,cv.height);
+ var d=cv.width/W,sw=Math.max(2,Math.round(3*d)),mid=cv.width/2;
+ if(!mv){cx.drawImage(base,0,0)}else{
+  /* each hand drifts toward the other and back; rows ripple like breathing */
+  var drift=(Math.sin(t*.9)*.5+.5)*14*d;
+  for(var y=0;y<cv.height;y+=sw){var h=Math.min(sw,cv.height-y),wob=Math.sin(y/(26*d)+t*1.6)*3.2*d;
+   cx.drawImage(base,0,y,mid,h,drift+wob,y,mid,h);cx.drawImage(base,mid,y,cv.width-mid,h,mid-drift+wob*.6,y,cv.width-mid,h)}}
+ cx.restore();
  if(px<-500)return;var off=(W-COLS*sx)/2,R=90,col=ink();cx.save();cx.translate(off,0);
- for(var y=Math.max(0,(py-R)/rh|0);y<Math.min(rows.length,(py+R)/rh);y++)for(var x=Math.max(0,(px-off-R)/sx|0);x<Math.min(COLS,(px-off+R)/sx);x++){
-  if(Math.hypot(off+x*sx-px,y*rh-py)<R)paint(cx,x,y,true,col)}cx.restore();cx.globalAlpha=1}
-function req(){if(!queued){queued=true;requestAnimationFrame(draw)}}
+ for(var y2=Math.max(0,(py-R)/rh|0);y2<Math.min(rows.length,(py+R)/rh);y2++)for(var x=Math.max(0,(px-off-R)/sx|0);x<Math.min(COLS,(px-off+R)/sx);x++){
+  if(Math.hypot(off+x*sx-px,y2*rh-py)<R)paint(cx,x,y2,true,col)}cx.restore();cx.globalAlpha=1}
+function loop(){draw();raf=requestAnimationFrame(loop)}
+if(mv){var vis=new IntersectionObserver(function(e){if(e[0].isIntersecting){if(!raf)loop()}else{cancelAnimationFrame(raf);raf=0}});vis.observe(cv)}
+function req(){if(!mv&&!queued){queued=true;requestAnimationFrame(draw)}}
 cv.addEventListener("pointermove",function(e){var r=cv.getBoundingClientRect();px=e.clientX-r.left;py=e.clientY-r.top;req()});
 cv.addEventListener("pointerleave",function(){px=-999;req()});
 var rt;addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(size,150)});

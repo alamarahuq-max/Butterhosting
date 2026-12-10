@@ -1,5 +1,6 @@
 # Butter app installer for Windows. Installs Node.js and Docker Desktop if they are missing, downloads Butter, adds the `butter` command.
-#   irm https://raw.githubusercontent.com/alamarahuq-max/Butterhosting/main/app/install.ps1 | iex
+#   powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/alamarahuq-max/Butterhosting/main/app/install.ps1 | iex"
+#   (irm alone only works inside PowerShell, not Command Prompt)
 # Options (set before the command):  $env:BUTTER_NODOCKER='1'   $env:BUTTER_SRC='C:\path\to\checkout'
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'

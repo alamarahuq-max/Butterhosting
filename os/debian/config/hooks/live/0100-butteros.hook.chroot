@@ -1,0 +1,13 @@
+#!/bin/sh
+set -e
+# services: Docker, NetworkManager, the dashboard, the console screen. No normal login prompt on screen 1 (screen 2 still has one).
+systemctl enable docker NetworkManager avahi-daemon butteros.service butteros-console.service
+systemctl mask getty@tty1.service
+systemctl disable ssh 2>/dev/null || true
+# Wi-Fi: let NetworkManager own every interface, and keep radios on
+rm -f /etc/network/interfaces.d/* 2>/dev/null || true
+printf '[main]\nplugins=keyfile\n[keyfile]\nunmanaged-devices=none\n' > /etc/NetworkManager/conf.d/10-butteros.conf
+printf '[connection]\nwifi.powersave=2\n' > /etc/NetworkManager/conf.d/20-butteros-wifi.conf
+# closed laptop lid or idle screen must not stop the servers
+mkdir -p /etc/systemd/logind.conf.d
+printf '[Login]\nHandleLidSwitch=ignore\nHandleLidSwitchExternalPower=ignore\nHandleLidSwitchDocked=ignore\nIdleAction=ignore\n' > /etc/systemd/logind.conf.d/90-butteros.conf

@@ -1,0 +1,8 @@
+#!/sbin/openrc-run
+description="ButterOS: make every firmware file visible, and load the extra Wi-Fi drivers"
+depend() { need modloop; before hwdrivers modules udev udev-trigger butterwifi; }
+start() {
+  ebegin "Linking firmware"
+  /usr/lib/butter/link-firmware
+  eend 0
+}

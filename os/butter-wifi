@@ -4,7 +4,7 @@ modprobe cfg80211 2>/dev/null; /usr/lib/butter/load-wifi 2>/dev/null
 IF=""; i=0
 dialog --infobox "Looking for a Wi-Fi adapter ...\n\n(USB adapters can take up to 15 seconds)" 6 50
 while [ $i -lt 15 ]; do butter-net status | grep -q '"wifi_adapter":true' && { IF=1; break; }; sleep 1; i=$((i+1)); done
-[ -n "$IF" ] || { dialog --title "No Wi-Fi adapter found" --msgbox "Plug the adapter straight into a USB port on the back of the machine (not a hub) and try again.\n\nA network cable works with no setup." 12 64; exit 1; }
+[ -n "$IF" ] || { dialog --title "No Wi-Fi adapter found" --msgbox "Plug the adapter straight into a USB port on the back of the machine (not a hub) and try again.\n\nStill nothing? Run: butter-net doctor\nA network cable works with no setup." 12 64; exit 1; }
 dialog --infobox "Scanning for networks ..." 5 40
 LIST=$(butter-net scan | tr '{' '\n' | sed -n 's/.*"ssid":"\([^"]*\)","signal":\(-\?[0-9]*\),"security":"\([a-z]*\)".*/\1|\2|\3/p')
 [ -n "$LIST" ] || { dialog --msgbox "No networks found. Move closer to the router and try again." 8 56; exit 1; }

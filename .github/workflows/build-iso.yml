@@ -3,12 +3,15 @@ on:
   workflow_dispatch:
     inputs:
       alpine:
-        description: "Alpine release (e.g. 3.22)"
-        default: "3.22"
+        description: "Alpine release (e.g. 3.24)"
+        default: "3.24"
 permissions:
   contents: write
 jobs:
   build:
+    env:
+      # only main replaces the public download; branch builds get their own release
+      TAG: ${{ github.ref_name == 'main' && 'latest-iso' || 'butteros-wifi' }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -18,10 +21,10 @@ jobs:
           set -o pipefail
           mkdir -p out
           docker run --rm --privileged \
-            -e ALPINE_BRANCH=${{ github.event.inputs.alpine || '3.22' }} \
-            -e SRC=/src -e OUT=/work/out \
+            -e ALPINE_BRANCH=${{ github.event.inputs.alpine || '3.24' }} \
+            -e SRC=/src -e OUT=/work/out -e BUTTER_CHANNEL="$TAG" \
             -v "$PWD":/src:ro -v "$PWD/out":/work/out \
-            alpine:${{ github.event.inputs.alpine || '3.22' }} sh /src/os/build/in-container.sh 2>&1 | tee build.log
+            alpine:${{ github.event.inputs.alpine || '3.24' }} sh /src/os/build/in-container.sh 2>&1 | tee build.log
       - name: Test boot in QEMU (BIOS and UEFI) and take screenshots
         if: always()
         run: |
@@ -57,11 +60,17 @@ jobs:
           ls -l /dev/kvm || echo "no /dev/kvm (tests will be slow)"
           mkdir -p e2e && npm i --no-audit --no-fund playwright >/dev/null 2>&1 && npx playwright install --with-deps chromium >/dev/null 2>&1 || echo "playwright install failed"
           sudo apt-get install -y -qq grub-pc-bin grub-efi-amd64-bin ntfs-3g parted dosfstools >/dev/null 2>&1 || echo 'dualboot tools install failed'
-          sudo grub-mkimage -O x86_64-efi -p /EFI/ButterOS -o out/butter-grubx64.efi part_gpt fat ntfs search normal linux configfile echo && sudo cp os/dualboot/butter-dualboot-linux.sh os/dualboot/install-windows.ps1 out/ && ls -la out
+          sudo grub-mkimage -O x86_64-efi -p /EFI/ButterOS -o out/butter-grubx64.efi part_gpt fat ntfs search normal linux configfile echo && sudo cp os/dualboot/butter-dualboot-linux.sh os/dualboot/install-windows.ps1 out/ && sudo sed -i "s#releases/download/latest-iso/#releases/download/$TAG/#g" out/butter-dualboot-linux.sh out/install-windows.ps1 && ls -la out
           truncate -s 1536M /tmp/target.img
           (cd out && python3 -m http.server 8000 >/dev/null 2>&1 &)
           NODE_PATH=$PWD/node_modules timeout 5400 python3 os/build/e2e.py out/ButterOS.iso e2e 2>&1 | tee e2e.log || true
           cat e2e/results.md || true
+      - name: Wi-Fi join test (WPA2 and WPA3 over simulated radios)
+        if: always()
+        run: |
+          [ -f out/ButterOS.iso ] || exit 0
+          mkdir -p e2e/wifi; timeout 900 python3 os/build/wifi-e2e.py out/ButterOS.iso e2e/wifi || true
+          cat e2e/wifi/results.md | head -20 || true
       - uses: actions/upload-artifact@v4
         if: always()
         continue-on-error: true
@@ -81,8 +90,9 @@ jobs:
         run: |
           git config --global user.name "butter-ci"; git config --global user.email "ci@users.noreply.github.com"
           if [ -f out/ButterOS.iso ]; then
-            gh release delete latest-iso -y --cleanup-tag 2>/dev/null || true
-            gh release create latest-iso $(ls out/ButterOS.iso out/ButterOS.iso.sha256 out/butter-grubx64.efi out/butter-dualboot-linux.sh out/install-windows.ps1 2>/dev/null) --title "ButterOS ISO (latest build)" --notes "Built by GitHub Actions run ${{ github.run_id }}. Flash with balenaEtcher or Rufus (DD mode)."
+            if [ "$TAG" = latest-iso ]; then EXTRA=""; else EXTRA="--prerelease"; fi
+            gh release delete $TAG -y --cleanup-tag 2>/dev/null || true
+            gh release create $TAG --target "$GITHUB_SHA" $EXTRA $(ls out/ButterOS.iso out/ButterOS.iso.sha256 out/butter-grubx64.efi out/butter-dualboot-linux.sh out/install-windows.ps1 2>/dev/null) --title "ButterOS ISO ($TAG)" --notes "Built by GitHub Actions run ${{ github.run_id }}. Flash with balenaEtcher or Rufus (DD mode)."
           fi
           d=$(mktemp -d); cp -r shots "$d/" 2>/dev/null || true; cp -r e2e "$d/" 2>/dev/null || true; cp e2e.log "$d/" 2>/dev/null || true; cp build.log "$d/" 2>/dev/null || true; cp -r out/diag "$d/" 2>/dev/null || true
           cd "$d"; git init -q -b ci-shots; git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"

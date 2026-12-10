@@ -1,0 +1,11 @@
+[Unit]
+Description=RAM disk for Docker while running from the USB stick
+ConditionPathExists=/run/live/medium
+Before=docker.service
+[Mount]
+What=tmpfs
+Where=/var/lib/docker
+Type=tmpfs
+Options=mode=0710,size=70%
+[Install]
+WantedBy=docker.service

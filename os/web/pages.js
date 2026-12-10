@@ -54,18 +54,17 @@ document.addEventListener("change", async (e) => {
 /* ---------- world slots (Minecraft world-select look) + hotbar memory meter ---------- */
 const PIX = { paper: ["#f4e9b8", "#ffd23f", "#c9a227"], vanilla: ["#7cbf4f", "#5a9a35", "#8b5a2b"], fabric: ["#d9c4a0", "#b89b6b", "#7a6a4a"], forge: ["#8a8f98", "#5f646e", "#e5762f"], bedrock: ["#6b6f78", "#4a4d55", "#2f3138"] };
 const hash = (str) => { let h = 2166136261; for (const c of str) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
-const avatar = (s) => { const pal = PIX[s.type === "bedrock" ? "bedrock" : s.flavor] || PIX.paper; let h = hash(s.name + s.flavor), r = "";
-  for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0; const top = y < 3, c = top ? pal[(h >> 9) % 2] : (h % 7 === 0 ? pal[2] : pal[1]); r += `<rect x="${x}" y="${y}" width="1" height="1" fill="${c}"/>`; }
-  return `<svg class="avatar" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`; };
+const avatar = (s) => { const pal = PIX[s.type === "bedrock" ? "bedrock" : s.flavor] || PIX.paper, ch = (String(s.name || "?").match(/[a-z0-9]/i) || ["?"])[0].toUpperCase();
+  return `<svg class="avatar" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="${pal[1]}"/><rect y="26" width="40" height="14" fill="${pal[2]}" opacity=".35"/><text x="20" y="27" text-anchor="middle" font-family="system-ui,sans-serif" font-size="22" font-weight="700" fill="#1d1a3a">${ch}</text></svg>`; };
 B.avatar = avatar;
 const hotbar = () => { const m = B.S.mem, N = 20, os = Math.round(m.os / m.total * N), sv = Math.max(m.servers > 0 ? 1 : 0, Math.round(m.servers / m.total * N));
   return `<div class="hotbar" role="img" aria-label="Memory: system ${gb(m.os)}, servers ${gb(m.servers)}, free ${gb(Math.max(0, m.avail))}">${Array.from({ length: N }, (_, i) => `<i class="${i < os ? "os" : i < os + sv ? "sv" : ""}"></i>`).join("")}</div>`; };
 const slot = (s) => { const on = s.state === "running", a = addrList(s)[0];
   return `<article class="slot${on ? " on" : ""}"><a class="sav" href="#server/${s.name}" aria-label="Open ${esc(s.name)}">${avatar(s)}</a>
-  <div class="smain"><a class="sname" href="#server/${s.name}">${esc(s.name)}</a><div class="smeta">${stBadge(s.state)}<span>${esc(jt(s))}</span>${s.players != null ? `<span>${ic("footprint")}${s.players}${s.max_players ? "/" + s.max_players : ""}</span>` : ""}${on ? `<span>${gb(s.ram)}${s.mem_limit ? " of " + gb(s.mem_limit) : ""}</span>` : ""}</div>
-  ${a ? `<div class="saddr"><code>${esc(a.v)}</code><button class="btn sm" type="button" data-do="copy" data-v="${esc(a.v)}" aria-label="Copy address">${ic("copy")}</button></div>` : ""}</div>
+  <div class="smain"><a class="sname" href="#server/${s.name}">${esc(s.name)}</a><div class="smeta">${stBadge(s.state)}<span>${esc(jt(s))}</span>${s.players != null ? `<span>${s.players}${s.max_players ? "/" + s.max_players : ""} playing</span>` : ""}${on ? `<span>${gb(s.ram)}${s.mem_limit ? " of " + gb(s.mem_limit) : ""}</span>` : ""}</div>
+  ${a ? `<div class="saddr"><code>${esc(a.v)}</code><button class="btn sm" type="button" data-do="copy" data-v="${esc(a.v)}" aria-label="Copy address">Copy</button></div>` : ""}</div>
   <div class="sacts">${ctlBtns(s)}<a class="btn" href="#server/${s.name}">${ic("gear")}Manage</a></div></article>`; };
-const slots = (add) => `<div class="slots">${B.S.servers.length ? B.S.servers.map(slot).join("") : ""}${add ? `<button class="slot add" type="button" data-do="newsrv"><span class="sav">${ic("egg", "big-ic")}</span><span class="smain"><b class="sname">${B.S.servers.length ? "Add another server" : "Hatch your first server"}</b><span class="smeta"><span>Java, Bedrock, phones</span></span></span></button>` : ""}</div>`;
+const slots = (add) => `<div class="slots">${B.S.servers.length ? B.S.servers.map(slot).join("") : ""}${add ? `<button class="slot add" type="button" data-do="newsrv"><span class="sav" aria-hidden="true">+</span><span class="smain"><b class="sname">${B.S.servers.length ? "Add another server" : "Hatch your first server"}</b><span class="smeta"><span>Java, Bedrock, phones</span></span></span></button>` : ""}</div>`;
 B.slots = slots;
 
 /* ---------- Overview ---------- */
@@ -74,16 +73,39 @@ const memBar = () => { const m = B.S.mem, t = m.total, seg = [["OS", m.os, "var(
 const advice = () => { const S = B.S, c = S.capacity, f = S.mem.avail, j = c.java_fits, b = c.bedrock_fits;
   return `${gb(f)} free. A Java server needs about ${gb(c.java_need)} (estimate), so ${j ? "it fits" : "<b>not safely</b>"}. A Bedrock server needs about ${gb(c.bedrock_need)} (estimate)${b ? " and fits" : ", which also does <b>not</b> fit safely"}. ${S.persist ? "" : "Live USB mode allows " + S.max_servers + " servers."}`; };
 const miniRows = () => B.S.servers.length ? B.S.servers.map((s) => `<tr><td data-l="Name"><a href="#server/${s.name}"><b>${esc(s.name)}</b></a><div class="k">${esc(jt(s))}</div></td><td data-l="State">${stBadge(s.state)}</td><td data-l="Memory">${s.state === "running" ? gb(s.ram) : "-"}</td></tr>`).join("") : `<tr><td colspan="3">${empty("No servers yet", "Press + to hatch your first one.")}</td></tr>`;
+const speed = (b) => b >= 1048576 ? (b / 1048576).toFixed(1) + " MB/s" : b >= 1024 ? Math.round(b / 1024) + " KB/s" : Math.round(b) + " B/s";
+const zringw = (pct, name) => { const v = Math.max(0, Math.min(100, pct || 0)); return `<div class="zring" role="img" aria-label="${name} ${Math.round(v)} percent"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="zt" cx="18" cy="18" r="15.9"/><circle class="zv${v > 90 ? " hot" : ""}" cx="18" cy="18" r="15.9" pathLength="100" stroke-dasharray="${v.toFixed(1)} 100"/></svg><b>${Math.round(v)}%</b></div>`; };
+/* Capacity planner. Rules of thumb, shown as estimates: a Java server needs about 1 GB plus 80 MB per player; a Bedrock server about 0.7 GB plus 25 MB per player. One server uses about one CPU core under load. */
+const JBASE = 1024, JPER = 80, BBASE = 700, BPER = 25;
+B.plan = () => { const S = B.S, m = S.mem, keep = (S.capacity && S.capacity.keep_free) || 300, room = Math.max(0, m.avail + m.servers - keep), cores = S.cores || 1, cap = S.max_servers || 99;
+  const rows = [5, 10, 20, 40].map((pl) => { const ram = JBASE + JPER * pl, fit = Math.min(Math.floor(room / ram), cores, cap); return { pl, ram, fit }; });
+  const one = Math.max(0, Math.floor((room - JBASE) / JPER)), bed = Math.max(0, Math.floor((room - BBASE) / BPER));
+  return { room, rows, one, bed, cores, cap }; };
+const planCard = () => { const q = B.plan(), S = B.S;
+  return `<section class="card zplan" aria-label="What this machine can run"><h3>What this machine can run</h3>
+  <p class="k" style="margin-top:-4px">${gb(q.room)} of memory can go to servers (${S.cores} CPU core${S.cores === 1 ? "" : "s"}${S.max_servers ? ", limit " + S.max_servers + " servers" : ""}). Estimates, not promises.</p>
+  <table class="ztab"><thead><tr><th>Server size</th><th>Memory each</th><th>Fit at once</th></tr></thead><tbody>${q.rows.map((r) => `<tr><td data-l="Server size">${r.pl} players</td><td data-l="Memory each">${gb(r.ram)}</td><td data-l="Fit at once"><b>${r.fit}</b></td></tr>`).join("")}</tbody></table>
+  <p class="k">One Java server alone could host about <b>${q.one}</b> players. One Bedrock server about <b>${q.bed}</b>. Java uses roughly 1 GB plus ${JPER} MB per player, Bedrock roughly 0.7 GB plus ${BPER} MB per player.</p></section>`; };
+const zserver = (s) => { const on = s.state === "running", ws = (B.S.world_sizes || {})[s.name];
+  return `<a class="zapp${on ? " on" : ""}" href="#server/${s.name}" aria-label="Open ${esc(s.name)}, ${on ? "running" : "stopped"}">${avatar(s)}<b class="zn">${esc(s.name)}</b><span class="k">${on ? (s.players != null ? s.players + " playing" : "running") : "stopped"}</span><span class="k">${on ? gb(s.ram) + " RAM" : esc(jt(s))}${ws != null ? " · " + gb(ws) + " world" : ""}</span></a>`; };
+const greet = () => { const h = new Date().getHours(); return h < 5 ? "Good night" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening"; };
 P.overview = {
-  show() { this.live(true); },
+  show() { this.live(true); if (!this.t) this.t = setInterval(() => { const c = document.getElementById("zclock"); if (c) c.textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); }, 10000); },
   live(force) {
     if (!force && B.typing()) return; const S = B.S, m = S.mem, run = S.servers.filter((s) => s.state === "running"), pl = S.servers.reduce((a, s) => a + (s.players || 0), 0);
-    const used = m.total - m.avail, cpu = typeof S.cpu === "number" ? S.cpu : Math.min(100, (parseFloat(S.load) || 0) / (S.cores || 1) * 100);
+    const used = m.total - m.avail, cpu = typeof S.cpu === "number" ? S.cpu : 0, d = S.disk || { total: 0, used: 0 }, dpct = d.total ? d.used / d.total * 100 : 0, now = new Date();
     B.setView(`${dockerNote()}
- <section class="machine" aria-label="This machine"><div class="mhead"><div><span class="mnum">${run.length}</span><span class="k"> of ${S.servers.length} running</span></div><div><span class="mnum">${pl}</span><span class="k"> playing</span></div><div><span class="mnum">${Math.round(cpu)}%</span><span class="k"> CPU${S.temp != null ? " · " + S.temp + "°C" : ""}</span></div></div>
- <div class="mmem"><div class="row between"><span>Memory</span><span class="k">${gb(used)} used of ${gb(m.total)}</span></div>${hotbar()}<div class="hleg"><span><b class="os"></b>System ${gb(m.os)}</span><span><b class="sv"></b>Servers ${gb(m.servers)}</span><span><b></b>Free ${gb(Math.max(0, m.avail))}</span></div></div></section>
- <h2 class="sec">Worlds</h2>${slots(true)}
- <p class="adv k">${advice()}</p>`, force);
+ <section class="zhero" aria-label="Welcome"><div><div class="zclock" id="zclock">${now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</div><div class="k">${now.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" })}</div></div>
+  <p class="zgreet">${greet()}. ${S.servers.length ? `${run.length} of ${S.servers.length} server${S.servers.length === 1 ? "" : "s"} running${pl ? `, ${pl} playing` : ""}.` : "No servers yet. Make your first one below."}</p></section>
+ <section class="zw" aria-label="This machine">
+  <div class="card zwid">${zringw(cpu, "CPU")}<div><div class="zl">CPU</div><div class="zv2">${Math.round(cpu)}%</div><div class="k">${S.cores} core${S.cores === 1 ? "" : "s"}${S.temp != null ? " · " + Math.round(S.temp) + "°C" : ""}</div></div></div>
+  <div class="card zwid">${zringw(used / m.total * 100, "Memory")}<div><div class="zl">Memory</div><div class="zv2">${gb(used)}</div><div class="k">of ${gb(m.total)} · ${gb(Math.max(0, m.avail))} free</div></div></div>
+  <div class="card zwid">${zringw(dpct, "Storage")}<div><div class="zl">${d.ram ? "Storage (RAM)" : "Storage"}</div><div class="zv2">${gb(d.used)}</div><div class="k">of ${gb(d.total)} · ${d.ram ? "lost at power off" : "kept on disk"}</div></div></div>
+  <div class="card zwid zwnet"><div><div class="zl">Network</div><div class="znet"><span aria-label="download">↓ ${speed(S.rxps || 0)}</span><span aria-label="upload">↑ ${speed(S.txps || 0)}</span></div><div class="k">${esc(S.ip || "not connected")}</div></div></div>
+ </section>
+ <div class="row between zsec"><h2 class="sec" style="margin:0">Servers</h2><button class="btn p" type="button" data-do="newsrv">New server</button></div>
+ <div class="zapps">${S.servers.map(zserver).join("")}<button class="zapp add" type="button" data-do="newsrv" aria-label="New server"><span class="sav" aria-hidden="true">+</span><b class="zn">New server</b></button></div>
+ ${planCard()}`, force);
   } };
 
 /* ---------- Servers ---------- */
@@ -154,15 +176,14 @@ let CO = null;
 P.settings = {
   async show() {
     const [cfg, co, dk, hi] = await Promise.all([B.loadCfg(), api("a=commercial"), api("a=docker"), B.loadHI()]); CO = co.ok ? co : { state: "off" }; B.DK = dk.ok ? dk : null;
-    const c = cfg || {}, th = B.theme(), dino = document.documentElement.classList.contains("dino"), ccfg = c.commercial || {};
+    const c = cfg || {}, th = B.theme(), ccfg = c.commercial || {};
     B.setView(`<div class="grid g2s">
 <div class="stack">
 <section class="card"><h3>${ic("nest")}This machine</h3><label class="fld">Machine name<input id="s-name" value="${esc(c.machine_name || "")}" maxlength="40" placeholder="butter-box"></label><div class="row" style="margin-top:10px"><button class="btn p" data-do="saveName">${ic("save")}Save name</button></div></section>
 <section class="card"><h3>${ic("egg")}Defaults for new servers</h3><div class="fld">Software</div><div class="seg" role="radiogroup" aria-label="Default software">${["paper", "vanilla", "fabric", "forge"].map((f) => `<label><input type="radio" name="s-fl" value="${f}" ${(c.default_flavor || "paper") === f ? "checked" : ""}><span>${flavName[f]}</span></label>`).join("")}</div>
 <label class="fld">Memory <output id="s-memv" class="k">${gb(c.default_mem || 1536)}</output><input id="s-mem" type="range" min="1024" max="${Math.min(16384, B.coMaxRam())}" step="256" value="${c.default_mem || 1536}" data-out="s-memv" data-fmt="gb"></label>
 <div style="margin-top:10px">${sw({ attrs: 'id="s-share"', on: c.share_default === "internet", label: "Free internet link by default", hint: "New Java servers get a join link that works from anywhere." })}</div><div class="row" style="margin-top:12px"><button class="btn p" data-do="saveDefaults">${ic("save")}Save defaults</button></div></section>
-<section class="card"><h3>${ic("palette")}Appearance</h3><div class="fld">Theme</div><div class="tiles" role="radiogroup" aria-label="Theme">${B.THEMES.map((t) => `<label class="tile"><input type="radio" name="s-th" value="${t[0]}" ${th === t[0] ? "checked" : ""}><span class="swatch th-${t[0]}" aria-hidden="true"><i></i><i></i><i></i></span><b>${t[1]}</b><small>${t[2]}</small></label>`).join("")}</div>
-<div style="margin-top:12px">${sw({ attrs: 'id="s-dino"', on: dino, label: "Dino cursors", hint: "A dinosaur-themed mouse pointer set. Turn it off to use your system cursors." })}</div></section>
+<section class="card"><h3>${ic("palette")}Appearance</h3><div class="fld">Theme</div><div class="tiles" role="radiogroup" aria-label="Theme">${B.THEMES.map((t) => `<label class="tile"><input type="radio" name="s-th" value="${t[0]}" ${th === t[0] ? "checked" : ""}><span class="swatch th-${t[0]}" aria-hidden="true"><i></i><i></i><i></i></span><b>${t[1]}</b><small>${t[2]}</small></label>`).join("")}</div></section>
 </div><div class="stack">
 <section class="card"><h3>${ic("heartbeat")}Docker</h3><div id="s-dock">${this.dock()}</div><div class="row" style="margin-top:10px"><button class="btn" data-do="recheck">${ic("restart")}Re-check</button></div></section>
 <section class="card" id="s-co"><h3>${ic("coin")}Host commercially for ButterHosting</h3>${B.coNote}<div style="margin-top:12px">${B.coForm({ enabled: !!ccfg.enabled || CO.enabled, ram_share_mb: CO.ram_share_mb || ccfg.ram_share_mb || 2048, max_servers: CO.max_servers || ccfg.max_servers || 2, wallet: CO.wallet || ccfg.wallet || "" })}</div><div class="row" style="margin-top:12px"><button class="btn p" data-do="saveCo">${ic("save")}Save</button></div><div id="co-stat" style="margin-top:12px">${B.coStatus(CO)}</div></section>
@@ -181,5 +202,4 @@ B.ACT.saveCo = async () => { const v = B.coRead(); if (!v) return; const r = awa
 document.addEventListener("change", (e) => {
   const t = e.target;
   if (t.name === "s-th") B.setTheme(t.value, true);
-  if (t.id === "s-dino") B.setDino(t.checked);
 });

@@ -1,0 +1,47 @@
+name: ButterOS on Ubuntu Server (installer test)
+on:
+  workflow_dispatch:
+  push:
+    paths: ['os/ubuntu/**', 'os/web/**', 'app/**', '.github/workflows/ubuntu-test.yml']
+jobs:
+  ubuntu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ButterOS on this Ubuntu machine
+        run: sudo BUTTER_SRC="$PWD" bash os/ubuntu/butter-ubuntu-install.sh --yes --no-docker
+      - name: Services are running
+        run: |
+          systemctl is-active butteros.service
+          systemctl is-enabled butteros.service butteros-banner.timer
+      - name: Dashboard answers on port 80
+        run: |
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1/cgi-bin/api?a=ping 2>/dev/null | grep -q '"ok":true' && break; sleep 1; done
+          curl -fsS http://127.0.0.1/ | grep -q 'ButterOS'
+          curl -fsS "http://127.0.0.1/cgi-bin/api?a=status" | tee status.json
+          python3 - <<'PY'
+          import json
+          d = json.load(open("status.json"))
+          for k in ("mem", "disk", "world_sizes", "cores", "cpu", "capacity"):
+              assert k in d, "status is missing " + k
+          assert d["disk"]["total"] > 0 and d["mem"]["total"] > 0
+          print("numbers ok:", d["disk"], d["mem"]["total"])
+          PY
+      - name: Console screen shows the web address
+        run: |
+          sudo systemctl start butteros-banner.service
+          cat /etc/issue
+          grep -q 'http://' /etc/issue
+          grep -q 'ButterOS' /etc/issue
+      - name: Create a server through the dashboard API and ping it
+        run: |
+          A=http://127.0.0.1/cgi-bin/api
+          curl -fsS "$A?a=create&n=smoke&type=java&flavor=vanilla&ver=1.16.5&mem=1024&cross=0&share=none" | tee create.json; grep -q '"ok":true' create.json
+          for i in $(seq 1 90); do curl -fsS "$A?a=logs&n=smoke" | grep -q 'Done (' && break; sleep 5; done
+          curl -fsS "$A?a=logs&n=smoke" | grep -q 'Done (' || { curl -s "$A?a=logs&n=smoke"; exit 1; }
+          curl -fsS "$A?a=status" | python3 -c "import json,sys; d=json.load(sys.stdin); s=[x for x in d['servers'] if x['name']=='smoke'][0]; print(s['state'], s['ram']); assert s['state']=='running'"
+      - name: Remove works
+        run: |
+          sudo bash os/ubuntu/butter-ubuntu-install.sh --remove
+          ! systemctl is-active butteros.service

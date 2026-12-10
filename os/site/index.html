@@ -80,6 +80,12 @@ footer .w{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px
  <p class="small dim" style="margin-top:20px">Want the full system on its own PC? Boot from a USB stick below.</p>
 </div></section>
 
+<section id="ubuntu" aria-labelledby="h-ub"><h2 id="h-ub">ubuntu server</h2><div>
+ <p class="dim">Works on far more PCs, Wi-Fi cards and laptops than the USB version, and keeps your worlds on the disk. Install <a href="https://ubuntu.com/download/server" target="_blank" rel="noopener">Ubuntu Server</a> (or Lubuntu) first, then run one command. It uses more RAM at idle than the USB version.</p>
+ <div class="cmd"><div class="code"><code id="c3">curl -fsSL https://raw.githubusercontent.com/alamarahuq-max/Butterhosting/main/os/ubuntu/butter-ubuntu-install.sh | sudo bash</code><button class="b" type="button" data-copy="c3">copy</button></div></div>
+ <p class="small dim" style="margin-top:20px">The screen on the PC then shows its web address. Open it from your phone or laptop. Tested on a real Ubuntu machine, not yet on every kind of hardware.</p>
+</div></section>
+
 <section id="download" aria-labelledby="h-dl"><h2 id="h-dl">boot from usb</h2><div>
  <p><a class="b go" href="https://github.com/alamarahuq-max/Butterhosting/releases/download/butteros-wifi/ButterOS.iso" target="_blank" rel="noopener">download iso</a><br><span class="dim small"><span data-size>649 MB</span>, 64-bit Intel or AMD, 2 GB USB stick or bigger</span></p>
  <ol class="steps">
@@ -104,7 +110,7 @@ footer .w{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px
 </main>
 <footer id="ft">
  <canvas id="asc" aria-hidden="true"></canvas>
- <div class="w"><nav aria-label="Page"><a href="#run">linux, mac, windows</a><a href="#download">boot from usb</a><a href="#other">dual boot</a><a href="https://github.com/alamarahuq-max/Butterhosting" target="_blank" rel="noopener">github</a><a href="https://github.com/alamarahuq-max/Butterhosting/releases/tag/butteros-wifi" target="_blank" rel="noopener">release notes</a></nav><span><span translate="no">ButterOS</span>, part of ButterHosting. Made by md imran.</span></div>
+ <div class="w"><nav aria-label="Page"><a href="#run">linux, mac, windows</a><a href="#ubuntu">ubuntu server</a><a href="#download">boot from usb</a><a href="#other">dual boot</a><a href="https://github.com/alamarahuq-max/Butterhosting" target="_blank" rel="noopener">github</a><a href="https://github.com/alamarahuq-max/Butterhosting/releases/tag/butteros-wifi" target="_blank" rel="noopener">release notes</a></nav><span><span translate="no">ButterOS</span>, part of ButterHosting. Made by md imran.</span></div>
 </footer>
 <script>
 (function(){

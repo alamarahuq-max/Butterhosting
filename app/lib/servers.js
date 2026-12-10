@@ -133,6 +133,19 @@ async function recreate(n, c, { backup = false } = {}) {
   writeConf(n, c); await launch(n, c);
 }
 
+// ---------- storage numbers (MB): the disk the worlds live on, and the size of each world (cached, walking folders is slow) ----------
+function diskInfo() {
+  try { const s = fs.statfsSync(WORLDS); const total = Math.round(s.blocks * s.bsize / 1048576), free = Math.round(s.bavail * s.bsize / 1048576); return { total, used: total - free, ram: false }; }
+  catch (e) { return { total: 0, used: 0, ram: false }; }
+}
+let wsCache = { t: 0, v: {} };
+function dirMb(d) { let b = 0; const walk = (p) => { let ents; try { ents = fs.readdirSync(p, { withFileTypes: true }); } catch (e) { return; } for (const x of ents) { const f = path.join(p, x.name); if (x.isDirectory()) walk(f); else if (x.isFile()) { try { b += fs.statSync(f).size; } catch (e) {} } } }; walk(d); return Math.round(b / 1048576); }
+function worldSizes() {
+  if (Date.now() - wsCache.t < 30000) return wsCache.v;
+  const v = {}; try { for (const x of fs.readdirSync(WORLDS, { withFileTypes: true })) if (x.isDirectory()) v[x.name] = dirMb(path.join(WORLDS, x.name)); } catch (e) {}
+  wsCache = { t: Date.now(), v }; return v;
+}
+
 // ---------- status ----------
 async function status() {
   const cfg = loadCfg(); const m = sys.mem(); const eng = await dk.info();
@@ -152,7 +165,8 @@ async function status() {
   const sum = servers.reduce((a, s) => a + s.ram, 0); const osMb = Math.max(0, m.total - m.avail - sum);
   const net = sys.netRate(), tmp = sys.temps();
   const co = require("./commercial").summary();
-  return ok({ mem: { total: m.total, avail: m.avail, os: osMb, servers: sum, worlds: 0 }, servers, ip: sys.ips(), temps: tmp, temp: tmp.length ? Math.max(...tmp.map((t) => t.c)) : null,
+  const dsk = diskInfo(), wsz = worldSizes();
+  return ok({ disk: dsk, world_sizes: wsz, mem: { total: m.total, avail: m.avail, os: osMb, servers: sum, worlds: 0 }, servers, ip: sys.ips(), temps: tmp, temp: tmp.length ? Math.max(...tmp.map((t) => t.c)) : null,
     cpu: sys.cpuPct(), net_rx: net.rx, net_tx: net.tx, uptime: Math.round(IS_OS || process.platform === "linux" ? +fs.readFileSync("/proc/uptime", "utf8").split(" ")[0] : os.uptime()),
     load: os.loadavg().map((x) => x.toFixed(2)).join(" "), cores: os.cpus().length, kernel: os.release(), persist: IS_OS ? fs.existsSync("/run/butter-persist") : true,
     max_servers: IS_OS ? (fs.existsSync("/run/butter-persist") ? 6 : 2) : 50, engine: eng.running ? "ok" : "down", platform: PLATFORM, app: !IS_OS, docker: eng,

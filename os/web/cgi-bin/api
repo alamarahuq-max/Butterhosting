@@ -50,6 +50,12 @@ status|"")
   SUM=$(echo "$SRV" | jq '[.[].ram]|add // 0')
   WORLDS_MB=$(du -sm /ram/butter/worlds 2>/dev/null | cut -f1); WORLDS_MB=${WORLDS_MB:-0}
   OS=$((TOTAL-AVAIL-SUM)); [ $OS -lt 0 ] && OS=0
+  # storage numbers: the disk the worlds live on (BUTTER USB / disk when persistent, else RAM), plus size of each world
+  DSRC=$WORLDS; [ -d "$DSRC" ] || DSRC=/
+  set -- $(df -Pm "$DSRC" 2>/dev/null | awk 'NR==2{print $2, $3}'); DTOT=${1:-0}; DUSED=${2:-0}
+  RAMDISK=$([ -f /run/butter-persist ] && echo false || echo true)
+  WSZ=$(for d in "$WORLDS"/*/; do [ -d "$d" ] && printf '%s|%s\n' "$(basename "$d")" "$(du -sm "$d" 2>/dev/null | cut -f1)"; done | jq -Rsc 'split("\n")|map(select(length>0)|split("|")|{(.[0]):(.[1]|tonumber? // 0)})|add // {}')
+  [ -n "$WSZ" ] || WSZ='{}'
   WPID=""; for pd in /proc/[0-9]*; do case "$(tr '\0' ' ' < $pd/cmdline 2>/dev/null)" in *httpd\ -f*) WPID=${pd#/proc/}; break;; esac; done; WRSS=0
   [ -n "$WPID" ] && WRSS=$(awk '/VmRSS/{printf "%.1f",$2/1024}' /proc/$WPID/status 2>/dev/null); WRSS=${WRSS:-0}
   TEMPS=$( { for z in /sys/class/thermal/thermal_zone*; do [ -f "$z/temp" ] && echo "$(cat $z/type 2>/dev/null)|$(cat $z/temp 2>/dev/null)"; done
@@ -63,11 +69,11 @@ status|"")
   IP=$(ip -4 -o addr show scope global 2>/dev/null | awk '{print $4}' | cut -d/ -f1 | head -1)
   BK=$(ls -d /media/butter/butter-backup 2>/dev/null); LAST=null
   [ -f /media/butter/butter-backup/.last ] && LAST=$(cat /media/butter/butter-backup/.last)
-  out --argjson total "$TOTAL" --argjson avail "$AVAIL" --argjson os "$OS" --argjson srvmb "$SUM" --argjson worlds "$WORLDS_MB" --argjson web "$WRSS" \
+  out --argjson dtot "$DTOT" --argjson dused "$DUSED" --argjson rd "$RAMDISK" --argjson wsz "$WSZ" --argjson total "$TOTAL" --argjson avail "$AVAIL" --argjson os "$OS" --argjson srvmb "$SUM" --argjson worlds "$WORLDS_MB" --argjson web "$WRSS" \
       --argjson servers "$SRV" --arg ip "$IP" --argjson temp "$TEMP" --argjson temps "$TEMPS" --argjson cput "$CPUT" --argjson cpui "$CPUI" --argjson rx "$RX" --argjson tx "$TX" --argjson wifi "$WIFI" --arg up "$(cut -d' ' -f1 /proc/uptime)" --arg load "$(cut -d' ' -f1-3 /proc/loadavg)" \
       --arg kernel "$(uname -r)" --argjson cores "$(nproc)" --argjson persist "$(persist)" --argjson max "$(maxsrv)" \
       --argjson jn "$JAVA_NEED" --argjson bn "$BED_NEED" --argjson keep "$KEEP" --arg last "$LAST" --arg engine "$(ENG && echo ok || echo down)" \
-      '{ok:true,mem:{total:$total,avail:$avail,os:$os,servers:$srvmb,worlds:$worlds},web_rss_mb:$web,limit_web_mb:30,temps:$temps,cpu_total:$cput,cpu_idle:$cpui,net_rx:$rx,net_tx:$tx,wifi_adapters:$wifi,servers:$servers,ip:$ip,temp:$temp,uptime:($up|tonumber),load:$load,
+      '{ok:true,disk:{total:$dtot,used:$dused,ram:$rd},world_sizes:$wsz,mem:{total:$total,avail:$avail,os:$os,servers:$srvmb,worlds:$worlds},web_rss_mb:$web,limit_web_mb:30,temps:$temps,cpu_total:$cput,cpu_idle:$cpui,net_rx:$rx,net_tx:$tx,wifi_adapters:$wifi,servers:$servers,ip:$ip,temp:$temp,uptime:($up|tonumber),load:$load,
         kernel:$kernel,cores:$cores,persist:$persist,max_servers:$max,engine:$engine,
         capacity:{java_need:$jn,bedrock_need:$bn,keep_free:$keep,java_fits:(($avail-$jn)>=$keep),bedrock_fits:(($avail-$bn)>=$keep),estimate:true},
         backup:{usb:$persist,last:(if $last=="null" then null else $last end)}}'

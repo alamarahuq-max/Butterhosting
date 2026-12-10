@@ -21,7 +21,7 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq squashfs-tools xorriso >/dev/null
           mkdir -p iso && xorriso -osirrox on -indev out/ButterOS.iso -extract /live iso/live 2>/dev/null
           unsquashfs -l iso/live/filesystem.squashfs > files.txt
-          for p in 'lib/firmware/iwlwifi' 'lib/firmware/rtlwifi' 'lib/firmware/rtw88' 'lib/firmware/ath10k' 'lib/firmware/mediatek' 'usr/bin/dockerd' 'usr/bin/node' 'opt/butteros/app/agent.js' 'opt/butteros/os/web/index.html' 'usr/bin/nmtui' 'usr/local/bin/butteros-console'; do
+          for p in 'lib/firmware/iwlwifi' 'lib/firmware/rtlwifi' 'lib/firmware/rtw88' 'lib/firmware/ath10k' 'lib/firmware/mediatek' 'usr/sbin/dockerd' 'usr/bin/node' 'opt/butteros/app/agent.js' 'opt/butteros/os/web/index.html' 'usr/bin/nmtui' 'usr/local/bin/butteros-console'; do
             n=$(grep -c "$p" files.txt || true); echo "$p: $n"; [ "$n" -gt 0 ] || { echo "MISSING $p"; exit 1; }
           done
           xorriso -indev out/ButterOS.iso -find / -maxdepth 2 2>/dev/null | grep -i -E 'install|isolinux|efi' | head

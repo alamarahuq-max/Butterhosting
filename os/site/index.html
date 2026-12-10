@@ -74,7 +74,7 @@ footer .w{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px
 <div class="facts" aria-label="Key facts"><div><b>&lt;200 MB</b><small>RAM at idle</small></div><div><b>Java + Bedrock</b><small>both editions</small></div><div><b>Free</b><small>649 MB download</small></div></div>
 
 <section id="run" aria-labelledby="h-run"><h2 id="h-run">linux, mac, windows</h2><div>
- <p class="dim">Run it inside the system you already use. Installs Docker if needed, then opens at 127.0.0.1:8080.</p>
+ <p class="dim">Run it inside the system you already use. Installs Docker if needed, then opens at 127.0.0.1:8080. On Windows it works from Command Prompt or PowerShell.</p>
  <div class="seg" role="group" aria-label="Operating system"><button class="b" type="button" id="osl" aria-pressed="true">linux, mac</button><button class="b" type="button" id="osw" aria-pressed="false">windows</button></div>
  <div class="cmd"><div class="code"><code id="cmd">curl -fsSL https://raw.githubusercontent.com/alamarahuq-max/Butterhosting/main/app/install.sh | bash</code><button class="b" type="button" data-copy="cmd">copy</button></div></div>
  <p class="small dim" style="margin-top:20px">Want the full system on its own PC? Boot from a USB stick below.</p>
@@ -117,7 +117,7 @@ function select(el){var r=document.createRange();r.selectNodeContents(el);var s=
  function say(m){b.textContent=m;$("live").textContent=m;clearTimeout(t);t=setTimeout(function(){b.textContent=label;$("live").textContent=""},2500)}
  b.addEventListener("click",function(){var el=$(b.getAttribute("data-copy"));function fail(){select(el);say("selected, now copy")}
   try{navigator.clipboard.writeText(el.textContent).then(function(){say("copied")},fail)}catch(e){fail()}})});
-var $d=$;var C={l:"curl -fsSL https://raw.githubusercontent.com/alamarahuq-max/Butterhosting/main/app/install.sh | bash",w:"irm https://raw.githubusercontent.com/alamarahuq-max/Butterhosting/main/app/install.ps1 | iex"};
+var $d=$;var C={l:"curl -fsSL https://raw.githubusercontent.com/alamarahuq-max/Butterhosting/main/app/install.sh | bash",w:"powershell -NoProfile -ExecutionPolicy Bypass -Command \"irm https://raw.githubusercontent.com/alamarahuq-max/Butterhosting/main/app/install.ps1 | iex\""};
 function os(w){$("cmd").textContent=w?C.w:C.l;$("osw").setAttribute("aria-pressed",w);$("osl").setAttribute("aria-pressed",!w)}
 $("osl").onclick=function(){os(false)};$("osw").onclick=function(){os(true)};if(/Win/.test(navigator.platform))os(true);
 if(window.fetch)fetch("https://api.github.com/repos/alamarahuq-max/Butterhosting/releases/tags/butteros-wifi").then(function(r){return r.ok?r.json():null}).then(function(j){

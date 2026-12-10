@@ -4,7 +4,7 @@ The same Minecraft hosting as ButterOS, running natively on Linux, macOS and Win
 
 ## Install (one command; it installs Node.js and Docker if they are missing)
 - **Linux / macOS:** `curl -fsSL https://raw.githubusercontent.com/alamarahuq-max/Butterhosting/main/app/install.sh | bash`
-- **Windows (PowerShell):** `irm https://raw.githubusercontent.com/alamarahuq-max/Butterhosting/main/app/install.ps1 | iex`
+- **Windows (Command Prompt or PowerShell):** `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/alamarahuq-max/Butterhosting/main/app/install.ps1 | iex"`
 
 Then run `butter` (terminal screen) or `butter web` (web page at http://localhost:8080, with a first-run setup wizard).
 

@@ -26,6 +26,7 @@ jobs:
           done
           xorriso -indev out/ButterOS.iso -find / -maxdepth 2 2>/dev/null | grep -i -E 'install|isolinux|efi' | head
       - name: Boot it in QEMU and open the dashboard
+        timeout-minutes: 20
         run: |
           sudo apt-get install -y -qq qemu-system-x86 ovmf imagemagick >/dev/null
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -33,13 +34,13 @@ jobs:
           mkdir -p shots
           qemu-system-x86_64 $( [ -w /dev/kvm ] && echo -enable-kvm ) -m 3072 -smp 2 -cdrom out/ButterOS.iso -boot d -vga std -display none \
             -monitor unix:mon,server,nowait -netdev user,id=n,hostfwd=tcp::8080-:80 -device e1000,netdev=n >qemu.log 2>&1 &
-          for t in 20 60 120; do sleep $t; echo "screendump shots/t$t.ppm" | nc -U -q1 mon >/dev/null || true; done
-          ok=0; for i in $(seq 1 60); do curl -fsS http://127.0.0.1:8080/cgi-bin/api?a=ping 2>/dev/null | grep -q '"ok":true' && { ok=1; break; }; sleep 5; done
-          echo "screendump shots/final.ppm" | nc -U -q1 mon >/dev/null || true
+          for t in 20 60 120; do sleep $t; echo "screendump shots/t$t.ppm" | timeout 10 nc -U -q1 mon >/dev/null || true; done
+          ok=0; for i in $(seq 1 60); do curl -fsS -m 5 http://127.0.0.1:8080/cgi-bin/api?a=ping 2>/dev/null | grep -q '"ok":true' && { ok=1; break; }; sleep 5; done
+          echo "screendump shots/final.ppm" | timeout 10 nc -U -q1 mon >/dev/null || true
           for f in shots/*.ppm; do [ -f "$f" ] && convert "$f" "${f%.ppm}.png" && rm "$f"; done
           [ $ok = 1 ] || { echo "dashboard never answered"; exit 1; }
-          curl -fsS http://127.0.0.1:8080/ | grep -q ButterOS
-          curl -fsS "http://127.0.0.1:8080/cgi-bin/api?a=status" | tee status.json
+          curl -fsS -m 20 http://127.0.0.1:8080/ | grep -q ButterOS
+          curl -fsS -m 20 "http://127.0.0.1:8080/cgi-bin/api?a=status" | tee status.json
           python3 -c "import json;d=json.load(open('status.json'));assert d['mem']['total']>0 and d['disk']['total']>0;print('numbers ok',d['mem']['total'],d['disk'])"
       - uses: actions/upload-artifact@v4
         if: always()

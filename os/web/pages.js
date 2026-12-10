@@ -73,16 +73,39 @@ const memBar = () => { const m = B.S.mem, t = m.total, seg = [["OS", m.os, "var(
 const advice = () => { const S = B.S, c = S.capacity, f = S.mem.avail, j = c.java_fits, b = c.bedrock_fits;
   return `${gb(f)} free. A Java server needs about ${gb(c.java_need)} (estimate), so ${j ? "it fits" : "<b>not safely</b>"}. A Bedrock server needs about ${gb(c.bedrock_need)} (estimate)${b ? " and fits" : ", which also does <b>not</b> fit safely"}. ${S.persist ? "" : "Live USB mode allows " + S.max_servers + " servers."}`; };
 const miniRows = () => B.S.servers.length ? B.S.servers.map((s) => `<tr><td data-l="Name"><a href="#server/${s.name}"><b>${esc(s.name)}</b></a><div class="k">${esc(jt(s))}</div></td><td data-l="State">${stBadge(s.state)}</td><td data-l="Memory">${s.state === "running" ? gb(s.ram) : "-"}</td></tr>`).join("") : `<tr><td colspan="3">${empty("No servers yet", "Press + to hatch your first one.")}</td></tr>`;
+const speed = (b) => b >= 1048576 ? (b / 1048576).toFixed(1) + " MB/s" : b >= 1024 ? Math.round(b / 1024) + " KB/s" : Math.round(b) + " B/s";
+const zringw = (pct, name) => { const v = Math.max(0, Math.min(100, pct || 0)); return `<div class="zring" role="img" aria-label="${name} ${Math.round(v)} percent"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="zt" cx="18" cy="18" r="15.9"/><circle class="zv${v > 90 ? " hot" : ""}" cx="18" cy="18" r="15.9" pathLength="100" stroke-dasharray="${v.toFixed(1)} 100"/></svg><b>${Math.round(v)}%</b></div>`; };
+/* Capacity planner. Rules of thumb, shown as estimates: a Java server needs about 1 GB plus 80 MB per player; a Bedrock server about 0.7 GB plus 25 MB per player. One server uses about one CPU core under load. */
+const JBASE = 1024, JPER = 80, BBASE = 700, BPER = 25;
+B.plan = () => { const S = B.S, m = S.mem, keep = (S.capacity && S.capacity.keep_free) || 300, room = Math.max(0, m.avail + m.servers - keep), cores = S.cores || 1, cap = S.max_servers || 99;
+  const rows = [5, 10, 20, 40].map((pl) => { const ram = JBASE + JPER * pl, fit = Math.min(Math.floor(room / ram), cores, cap); return { pl, ram, fit }; });
+  const one = Math.max(0, Math.floor((room - JBASE) / JPER)), bed = Math.max(0, Math.floor((room - BBASE) / BPER));
+  return { room, rows, one, bed, cores, cap }; };
+const planCard = () => { const q = B.plan(), S = B.S;
+  return `<section class="card zplan" aria-label="What this machine can run"><h3>What this machine can run</h3>
+  <p class="k" style="margin-top:-4px">${gb(q.room)} of memory can go to servers (${S.cores} CPU core${S.cores === 1 ? "" : "s"}${S.max_servers ? ", limit " + S.max_servers + " servers" : ""}). Estimates, not promises.</p>
+  <table class="ztab"><thead><tr><th>Server size</th><th>Memory each</th><th>Fit at once</th></tr></thead><tbody>${q.rows.map((r) => `<tr><td data-l="Server size">${r.pl} players</td><td data-l="Memory each">${gb(r.ram)}</td><td data-l="Fit at once"><b>${r.fit}</b></td></tr>`).join("")}</tbody></table>
+  <p class="k">One Java server alone could host about <b>${q.one}</b> players. One Bedrock server about <b>${q.bed}</b>. Java uses roughly 1 GB plus ${JPER} MB per player, Bedrock roughly 0.7 GB plus ${BPER} MB per player.</p></section>`; };
+const zserver = (s) => { const on = s.state === "running", ws = (B.S.world_sizes || {})[s.name];
+  return `<a class="zapp${on ? " on" : ""}" href="#server/${s.name}" aria-label="Open ${esc(s.name)}, ${on ? "running" : "stopped"}">${avatar(s)}<b class="zn">${esc(s.name)}</b><span class="k">${on ? (s.players != null ? s.players + " playing" : "running") : "stopped"}</span><span class="k">${on ? gb(s.ram) + " RAM" : esc(jt(s))}${ws != null ? " · " + gb(ws) + " world" : ""}</span></a>`; };
+const greet = () => { const h = new Date().getHours(); return h < 5 ? "Good night" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening"; };
 P.overview = {
-  show() { this.live(true); },
+  show() { this.live(true); if (!this.t) this.t = setInterval(() => { const c = document.getElementById("zclock"); if (c) c.textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); }, 10000); },
   live(force) {
     if (!force && B.typing()) return; const S = B.S, m = S.mem, run = S.servers.filter((s) => s.state === "running"), pl = S.servers.reduce((a, s) => a + (s.players || 0), 0);
-    const used = m.total - m.avail, cpu = typeof S.cpu === "number" ? S.cpu : Math.min(100, (parseFloat(S.load) || 0) / (S.cores || 1) * 100);
+    const used = m.total - m.avail, cpu = typeof S.cpu === "number" ? S.cpu : 0, d = S.disk || { total: 0, used: 0 }, dpct = d.total ? d.used / d.total * 100 : 0, now = new Date();
     B.setView(`${dockerNote()}
- <section class="machine" aria-label="This machine"><div class="mhead"><div><span class="mnum">${run.length}</span><span class="k"> of ${S.servers.length} running</span></div><div><span class="mnum">${pl}</span><span class="k"> playing</span></div><div><span class="mnum">${Math.round(cpu)}%</span><span class="k"> CPU${S.temp != null ? " · " + S.temp + "°C" : ""}</span></div></div>
- <div class="mmem"><div class="row between"><span>Memory</span><span class="k">${gb(used)} used of ${gb(m.total)}</span></div>${hotbar()}<div class="hleg"><span><b class="os"></b>System ${gb(m.os)}</span><span><b class="sv"></b>Servers ${gb(m.servers)}</span><span><b></b>Free ${gb(Math.max(0, m.avail))}</span></div></div></section>
- <h2 class="sec">Worlds</h2>${slots(true)}
- <p class="adv k">${advice()}</p>`, force);
+ <section class="zhero" aria-label="Welcome"><div><div class="zclock" id="zclock">${now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</div><div class="k">${now.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" })}</div></div>
+  <p class="zgreet">${greet()}. ${S.servers.length ? `${run.length} of ${S.servers.length} server${S.servers.length === 1 ? "" : "s"} running${pl ? `, ${pl} playing` : ""}.` : "No servers yet. Make your first one below."}</p></section>
+ <section class="zw" aria-label="This machine">
+  <div class="card zwid">${zringw(cpu, "CPU")}<div><div class="zl">CPU</div><div class="zv2">${Math.round(cpu)}%</div><div class="k">${S.cores} core${S.cores === 1 ? "" : "s"}${S.temp != null ? " · " + Math.round(S.temp) + "°C" : ""}</div></div></div>
+  <div class="card zwid">${zringw(used / m.total * 100, "Memory")}<div><div class="zl">Memory</div><div class="zv2">${gb(used)}</div><div class="k">of ${gb(m.total)} · ${gb(Math.max(0, m.avail))} free</div></div></div>
+  <div class="card zwid">${zringw(dpct, "Storage")}<div><div class="zl">${d.ram ? "Storage (RAM)" : "Storage"}</div><div class="zv2">${gb(d.used)}</div><div class="k">of ${gb(d.total)} · ${d.ram ? "lost at power off" : "kept on disk"}</div></div></div>
+  <div class="card zwid zwnet"><div><div class="zl">Network</div><div class="znet"><span aria-label="download">↓ ${speed(S.rxps || 0)}</span><span aria-label="upload">↑ ${speed(S.txps || 0)}</span></div><div class="k">${esc(S.ip || "not connected")}</div></div></div>
+ </section>
+ <div class="row between zsec"><h2 class="sec" style="margin:0">Servers</h2><button class="btn p" type="button" data-do="newsrv">New server</button></div>
+ <div class="zapps">${S.servers.map(zserver).join("")}<button class="zapp add" type="button" data-do="newsrv" aria-label="New server"><span class="sav" aria-hidden="true">+</span><b class="zn">New server</b></button></div>
+ ${planCard()}`, force);
   } };
 
 /* ---------- Servers ---------- */

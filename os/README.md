@@ -19,3 +19,8 @@ ButterOS can start from one ISO file on a disk you already use, next to Windows 
 Both scripts are published next to the ISO in each release; CI points them (and `butter-install`) at the release they ship in (`latest-iso` from main, `butteros-wifi` from other branches). The website in `os/site` currently links to `butteros-wifi`.
 
 Known gaps: Bedrock ping test fails in CI (servers start; check with a real client); no on-screen GUI.
+
+## ButterOS on Ubuntu Server
+Wider hardware support than the RAM-only ISO: install Ubuntu Server (or Lubuntu or Debian) on the PC, then run
+`curl -fsSL https://raw.githubusercontent.com/alamarahuq-max/Butterhosting/main/os/ubuntu/butter-ubuntu-install.sh | sudo bash`.
+It installs Docker and Node.js, runs the dashboard on port 80 (local network only) as the `butteros` service, keeps the PC awake with the lid closed, and replaces the login screen text with the web address. Worlds are kept on the disk in `/var/lib/butteros`. `--remove` undoes it (worlds stay). Tested in CI on a real Ubuntu runner (`.github/workflows/ubuntu-test.yml`). There is no Ubuntu-based ISO yet.

@@ -105,7 +105,16 @@ B.chrome = () => {
   $("#me").hidden = !!S.app; const nl = document.querySelector('#nav a[data-p="network"]'); if (nl) nl.hidden = !!S.app; if (S.limit_web_mb) $("#lim").textContent = "of RAM (limit " + S.limit_web_mb + " MB)";
 };
 async function tick() {
-  const r = await api("a=status"); if (!r.ok) return; B.S = r;
+  const r = await api("a=status"); if (!r.ok) return;
+  if (r.cpu_total != null) { /* ButterOS agent sends raw counters: work out CPU % and network speed from the change since last time */
+    const now = Date.now(), p = B.prev;
+    if (p && now > p.t) { const dt = (now - p.t) / 1000, dtot = r.cpu_total - p.cpu_total, didle = r.cpu_idle - p.cpu_idle;
+      if (dtot > 0) r.cpu = Math.max(0, Math.min(100, (1 - didle / dtot) * 100)); else if (B.S) r.cpu = B.S.cpu;
+      r.rxps = Math.max(0, (r.net_rx - p.net_rx) / dt); r.txps = Math.max(0, (r.net_tx - p.net_tx) / dt); }
+    else { r.rxps = 0; r.txps = 0; }
+    B.prev = { t: now, cpu_total: r.cpu_total, cpu_idle: r.cpu_idle, net_rx: r.net_rx, net_tx: r.net_tx };
+  } else { r.rxps = r.net_rx || 0; r.txps = r.net_tx || 0; } /* the app agent already sends speeds */
+  B.S = r;
   if (r.setup_done === false && !B.wizardSeen) { B.wizardSeen = true; if (B.cur.p !== "setup") { location.hash = "#setup"; return; } }
   B.chrome(); if (B.cur.p === "setup") return;
   const f = document.activeElement; if (f && f.dataset && f.dataset.keep) return;

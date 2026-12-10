@@ -1,0 +1,26 @@
+#!/bin/bash
+# The screen on the machine: its web address and four keys. Nothing else.
+export TERM=${TERM:-linux}
+Y=$'\033[1;33m'; W=$'\033[1;37m'; D=$'\033[2;37m'; Z=$'\033[0m'
+ip4() { ip -4 -o addr show scope global 2>/dev/null | awk '{print $4}' | cut -d/ -f1 | head -1; }
+ssid() { nmcli -t -f ACTIVE,SSID dev wifi 2>/dev/null | sed -n 's/^yes://p' | head -1; }
+while :; do
+  ip=$(ip4); live=""; [ -d /run/live/medium ] && live=1
+  clear
+  printf '\n\n  %sButterOS%s\n\n' "$Y" "$Z"
+  if [ -n "$ip" ]; then
+    printf '  Open this on your phone or laptop (same network):\n\n      %shttp://%s%s\n      %shttp://%s.local%s\n\n' "$W" "$ip" "$Z" "$D" "$(hostname)" "$Z"
+    s=$(ssid); [ -n "$s" ] && printf '  %sWi-Fi: %s%s\n' "$D" "$s" "$Z"
+  else
+    printf '  %sNo network yet.%s Plug in a cable, or press %sw%s to join Wi-Fi.\n' "$W" "$Z" "$Y" "$Z"
+  fi
+  [ -n "$live" ] && printf '\n  %sRunning from the USB stick. Nothing is saved when you turn it off.\n  To keep your worlds, restart and pick "Install" in the boot menu.%s\n' "$D" "$Z"
+  printf '\n  %sw%s  Wi-Fi     %sl%s  Log in     %sp%s  Power off     %sr%s  Restart\n' "$Y" "$Z" "$Y" "$Z" "$Y" "$Z" "$Y" "$Z"
+  k=""; read -r -s -t 5 -n 1 k || true
+  case "$k" in
+    w|W) nmtui-connect ;;
+    l|L) clear; /bin/login ;;
+    p|P) systemctl poweroff ;;
+    r|R) systemctl reboot ;;
+  esac
+done

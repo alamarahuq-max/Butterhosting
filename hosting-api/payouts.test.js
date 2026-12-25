@@ -5,7 +5,7 @@ const store = _fsStore(dir); let T = Date.UTC(2026, 10, 16, 10, 0, 0); const L =
 let ok = 0, bad = 0; const t = (n, c, d) => { c ? ok++ : bad++; console.log((c ? "PASS " : "FAIL ") + n + (c ? "" : " " + JSON.stringify(d))); };
 const W1 = "0x" + "a".repeat(40), W2 = "0x" + "b".repeat(40), day = "2026-11-16";
 (async () => {
-  const beat = async (id, o) => { await L.observe({ id, wallet: o.w, active: o.active, servers: o.servers }); };
+  const beat = async (id, o) => { await L.observe({ id, wallet: o.w, active: o.active, servers: o.servers, verified: o.servers }); };
   // machine A hosts 2 servers for one hour (heartbeats every 60 s); B hosts 1 server for one hour; C is on standby; D has no wallet
   for (let i = 0; i <= 60; i++) { await beat("A", { w: W1, active: true, servers: 2 }); await beat("B", { w: W2, active: true, servers: 1 }); await beat("C", { w: W2, active: false, servers: 3 }); await beat("D", { active: true, servers: 1 }); T += 60000; }
   let r = await L.settle(day, 30, { minUsd: 1 }); const g = (id) => r.payouts.find((p) => p.id === id);
@@ -21,9 +21,9 @@ const W1 = "0x" + "a".repeat(40), W2 = "0x" + "b".repeat(40), day = "2026-11-16"
   const after = JSON.parse(await store.get("ledger-A.json")).secs[day]; t("a 3-hour silence earns at most 5 minutes", after - before <= 300 * 2 + 1e-6, after - before);
   // minimum payout carries over
   const dir2 = fs.mkdtempSync(path.join(os.tmpdir(), "pay-")); fs.mkdirSync(path.join(dir2, "blobs")); const s2 = _fsStore(dir2); let T2 = Date.UTC(2026, 10, 17, 0, 0, 0); const L2 = ledger(s2, () => T2);
-  for (let i = 0; i <= 10; i++) { await L2.observe({ id: "Z", wallet: W1, active: true, servers: 1 }); T2 += 60000; }
+  for (let i = 0; i <= 10; i++) { await L2.observe({ id: "Z", wallet: W1, active: true, servers: 1, verified: 1 }); T2 += 60000; }
   let r2 = await L2.settle("2026-11-17", 0.5, { minUsd: 1 }); t("small balance is held below the minimum", r2.payouts[0].pay_usd === 0 && r2.payouts[0].held_reason === "below minimum", r2.payouts[0]);
-  T2 = Date.UTC(2026, 10, 18, 0, 0, 0); for (let i = 0; i <= 10; i++) { await L2.observe({ id: "Z", wallet: W1, active: true, servers: 1 }); T2 += 60000; }
+  T2 = Date.UTC(2026, 10, 18, 0, 0, 0); for (let i = 0; i <= 10; i++) { await L2.observe({ id: "Z", wallet: W1, active: true, servers: 1, verified: 1 }); T2 += 60000; }
   r2 = await L2.settle("2026-11-18", 0.6, { minUsd: 1 }); t("held balance is paid once it reaches the minimum", r2.payouts[0].pay_usd > 1 && r2.payouts[0].held_usd === 0, r2.payouts[0]); const r18 = r2;
   t("rejects a malformed wallet", !L.WALLET.test("0x123") && L.WALLET.test(W1));
   r2 = await L2.settle("2030-01-01", 10); t("nobody hosted, nothing paid", r2.payouts.length === 0);

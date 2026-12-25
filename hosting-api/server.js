@@ -253,6 +253,8 @@ function json(req, res, code, body) {
   res.writeHead(code, { "Content-Type": "application/json", "Cache-Control": "no-store" });
   res.end(JSON.stringify(body));
 }
+// the caller's address. Proxy headers are believed only when the connection itself comes from this machine (the tunnel), never from the open internet.
+function clientIp(req) { const a = req.socket.remoteAddress || "?", local = a === "127.0.0.1" || a === "::1" || a === "::ffff:127.0.0.1"; return local ? (req.headers["cf-connecting-ip"] || String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || a) : a; }
 function redirect(res, url) { res.writeHead(302, { Location: url, "Cache-Control": "no-store" }); res.end(); }
 function readJson(req) {
   return new Promise((resolve, reject) => {
@@ -294,7 +296,7 @@ async function handle(req, res) {
   if (FO.standby()) return json(req, res, 503, { error: "This machine is on standby", standby: true });
   if (parts[0] === "node" && m === "POST" && (parts[1] === "enroll" || parts[1] === "heartbeat")) { // paid-host network: machines running ButterOS / the Butter app
     let b; try { b = await readJson(req); } catch (e) { return json(req, res, 400, { error: e.message }); }
-    const r = await NODES[parts[1]](b); const { code, ...rest } = r; return json(req, res, code, rest);
+    const r = await NODES[parts[1]](b, clientIp(req)); const { code, ...rest } = r; return json(req, res, code, rest);
   }
 
   /* Discord OAuth2 (authorization code flow, scope identify) */
@@ -479,6 +481,7 @@ for (const s of Object.values(db.servers)) if (s.state === "creating") { s.state
 saveDb();
 
 const NODES = require("./nodes")(require("./failover")._fsStore(path.join(DATA_DIR, "nodes")));
+(function spotLoop() { setTimeout(() => { NODES.spot().catch((e) => console.error("spot probes:", e.message)).finally(spotLoop); }, 8000 + Math.random() * 32000).unref(); })(); // surprise probes at random moments
 const FO = require("./failover")({ env, dataDir: DATA_DIR, worldsDir: WORLD_DIR, getDb: () => db, setDb: (d) => { db = d; saveDb(); }, dk, provision });
 try { const kf = path.join(DATA_DIR, "internal.key"); if (!fs.existsSync(kf)) fs.writeFileSync(kf, crypto.randomBytes(24).toString("hex"), { mode: 0o600 }); } catch {}
 

@@ -158,10 +158,6 @@ module.exports = function failover(ctx) {
       if (role === "primary") {
         if (mode !== "primary") return;
         await beat();
-        if (env.PAYOUT_LEDGER === "1") { // proof of concept: credit hosted time to each machine from its heartbeat
-          const lg = require("./payouts")(store);
-          for (const f of await store.list("device-")) { const g = await store.get(f); if (g) { const j = JSON.parse(g); if (Date.now() - j.ts < ALIVE) await lg.observe(j).catch((e) => log("ledger:", e.message)); } }
-        }
         const h = crypto.createHash("sha1").update(JSON.stringify(ctx.getDb())).digest("hex");
         if (h !== lastStateHash) await pushState("primary");
         if (Date.now() - lastWorlds > WORLD_EVERY) { lastWorlds = Date.now(); for (const id of await worldIds()) { await flush(id); await pushWorld(id).catch((e) => log("push world", e.message)); await ctx.dk(["exec", "bh-" + id, "rcon-cli", "save-on"]).catch(() => {}); } }

@@ -10,7 +10,7 @@ const mc = net.createServer((c) => { if (!mcUp) return c.destroy(); c.on("error"
 let t = Date.UTC(2026, 11, 1, 10, 0, 0);
 (async () => {
   await new Promise((r) => mc.listen(0, "127.0.0.1", r)); const mcPort = mc.address().port;
-  const N = require("./nodes")(f._fsStore(fs.mkdtempSync(path.join(os.tmpdir(), "net-"))), () => t, { allowPrivate: true });
+  const N = require("./nodes")(f._fsStore(fs.mkdtempSync(path.join(os.tmpdir(), "net-"))), () => t, { allowPrivate: true, ramp: 0 });
   const api = http.createServer(async (req, res) => { let b = ""; for await (const d of req) b += d; const r = await N[req.url.split("/")[2]](JSON.parse(b)); const { code, ...rest } = r; res.writeHead(code, { "content-type": "application/json" }); res.end(JSON.stringify(rest)); });
   await new Promise((r) => api.listen(0, "127.0.0.1", r)); process.env.BUTTER_NETWORK_API = "http://127.0.0.1:" + api.address().port;
   // stand-ins for Docker and the server manager (what the agent would see on a real machine)
@@ -25,7 +25,7 @@ let t = Date.UTC(2026, 11, 1, 10, 0, 0);
   s = await beat(); // work arrives, canary learned
   const canary = V.canary(sha(c.secret), "cust-1"); assert(/^BH-/.test(canary));
   // the server answers with the wrong MOTD: attested, but not verified, nothing earned
-  s = await beat(); assert(s.verification.attested, "agent answered the challenge"); assert.equal(s.verification.verified_servers, 0); assert(/canary/.test(s.verification.checks[0].error));
+  s = await beat(); assert(s.verification.attested, "agent answered the challenge"); assert.equal(s.verification.verified_servers, 0); assert(/could not verify/.test(s.verification.checks[0].error));
   // reconcile would normally set the MOTD; the fake server now shows it
   motd = "ButterHosting " + canary;
   for (let i = 0; i < 4; i++) s = await beat();

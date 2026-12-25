@@ -10,6 +10,11 @@ const sha = (s) => crypto.createHash("sha256").update(String(s)).digest("hex");
 
 const CREDIT_MAX_S = 90;      // one heartbeat can credit at most 90 s (they come every 60 s), so a few lucky seconds cannot pay for minutes
 const FAIL_DROP = 10;         // checks in a row a server may fail (while the machine answers its challenge) before the customer is taken off it
+// Reputation, the Storj audit score (github.com/storj/storj, docs/blueprints/audit-suspend.md): every check is an audit, v = +1 pass / -1 fail,
+//   alpha = L*alpha + w*(1+v)/2,  beta = L*beta + w*(1-v)/2,  score = alpha/(alpha+beta).
+// Below SUSPEND the machine is suspended (earns nothing, gets no new customers, checks continue so it can recover); back above RECOVER it is unsuspended;
+// suspended for more than DQ_MS it is disqualified from its customers. Storj does not publish the numbers I use here (my own choice): L .95, w 1, start alpha 10 / beta 0 (so the minute a customer server takes to boot does not suspend anybody).
+const LAMBDA = 0.95, W = 1, SUSPEND = 0.6, RECOVER = 0.7, DQ_MS = 24 * 3600000;
 const GENERIC = "the network could not verify a ButterHosting server at that address";
 
 module.exports = function nodes(store, now = () => Date.now(), opts = {}) {
@@ -72,6 +77,12 @@ module.exports = function nodes(store, now = () => Date.now(), opts = {}) {
         rec.prev = {}; for (const c of checks) rec.prev[c.name] = c.ok;
         rec.fails = rec.fails || {}; rec.miss = 0; rec.ok_beats = (rec.ok_beats | 0) + 1;
         for (const c of checks) { rec.fails[c.name] = c.ok ? 0 : (rec.fails[c.name] | 0) + 1; }
+        // reputation: every check since the last heartbeat is one audit (failures first, so a flaky host cannot hide them behind its passes)
+        const rp = rec.rep = rec.rep || { a: 10, b: 0, since: null }, au = (ok) => { rp.a = LAMBDA * rp.a + (ok ? W : 0); rp.b = LAMBDA * rp.b + (ok ? 0 : W); };
+        const sp2 = spots.get(b.id) || {}; let pass = 0, fail = 0; for (const c of checks) c.ok ? pass++ : fail++; for (const k of Object.keys(sp2)) { pass += sp2[k].ok; fail += sp2[k].total - sp2[k].ok; }
+        for (let i = 0; i < fail; i++) au(false); for (let i = 0; i < pass; i++) au(true);
+        const R = rp.a / (rp.a + rp.b); if (R < SUSPEND && rp.since == null) rp.since = t; else if (R >= RECOVER) rp.since = null;
+        if (rp.since != null) { credited = 0; if (t - rp.since > DQ_MS && work.length) { for (const w of work) { dropped.push(w.name); rec.dropped_names = (rec.dropped_names || []).concat(w.name).slice(-50); } work = []; rec.strikes = (rec.strikes | 0) + 1; rp.since = t; } }
         // a machine that keeps failing is not allowed to keep somebody's server
         for (const c of checks) if (rec.fails[c.name] >= FAIL_DROP) { work = work.filter((x) => x.name !== c.name); dropped.push(c.name); delete rec.fails[c.name]; rec.strikes = (rec.strikes | 0) + 1; rec.dropped_names = (rec.dropped_names || []).concat(c.name).slice(-50); }
       } else { rec.prev = {}; rec.miss = (rec.miss | 0) + 1;
@@ -85,7 +96,7 @@ module.exports = function nodes(store, now = () => Date.now(), opts = {}) {
       const today = new Date(t).toISOString().slice(0, 10), pend = (L.carry || 0) / 1e6, vd = (L.ver || {})[today] || {};
       return { code: 200, ok: true, challenge: rec.chal.nonce, work: work.map((w) => ({ ...w, canary: V.canary(rec.hash, w.name) })), dropped, earned_usd: (L.paid || 0) / 1e6, pending_usd: pend,
         today_server_hours: +(((L.secs || {})[today] || 0) / 3600).toFixed(3),
-        verification: { attested, asked, verified_servers: verified, checks: checks.map(({ detail, ...c }) => c), verifications_today: (vd.challenges_ok | 0) + (vd.probes_ok | 0), failed_today: ((vd.challenges | 0) - (vd.challenges_ok | 0)) + ((vd.probes | 0) - (vd.probes_ok | 0)) } };
+        verification: { reputation: rec.rep ? +(rec.rep.a / (rec.rep.a + rec.rep.b)).toFixed(3) : 1, suspended: !!(rec.rep && rec.rep.since != null), attested, asked, verified_servers: verified, checks: checks.map(({ detail, ...c }) => c), verifications_today: (vd.challenges_ok | 0) + (vd.probes_ok | 0), failed_today: ((vd.challenges | 0) - (vd.challenges_ok | 0)) + ((vd.probes | 0) - (vd.probes_ok | 0)) } };
     },
     // Surprise probes. The network calls this at random moments (server.js) so a host cannot keep a server off except right after its heartbeat.
     async spot() {
@@ -105,7 +116,7 @@ module.exports = function nodes(store, now = () => Date.now(), opts = {}) {
     async place(srv) {
       const c = [];
       for (const r of await this.online()) {
-        if ((r.ok_beats | 0) < ramp || (r.strikes | 0) >= 3 || (r.dropped_names || []).includes(srv.name)) continue;
+        if ((r.ok_beats | 0) < ramp || (r.strikes | 0) >= 3 || (r.rep && r.rep.since != null) || (r.dropped_names || []).includes(srv.name)) continue;
         const w = JSON.parse((await store.get(wkey(r.id))) || "[]");
         if (w.length < Math.min(r.max_servers, 6) && (r.free_mb || 0) >= srv.mem + 512 && r.ram_share_mb >= srv.mem) c.push({ r, w });
       }

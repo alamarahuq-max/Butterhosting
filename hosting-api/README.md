@@ -148,3 +148,9 @@ Tests: `node verify.test.js`, `node nodes.test.js`, `node payouts.test.js`.
 | Heartbeat saved after settle undoes "paid" | blocked: balances live in their own `bal-<id>.json` that only settle writes |
 | Fake farm drains the pool | limited: price cap (`--max-rate`, default $0.05 per verified server-hour) |
 | **A program that imitates the Minecraft ping** | **not blockable by probing**: from outside it is a server. Its damage is capped by the price cap, and a failing real player experience is the only full proof. |
+
+### Copied from other peer-to-peer networks
+
+- **Held-back earnings (Storj, [storj.dev/node/faq/held-back-amount](https://storj.dev/node/faq/held-back-amount)).** A new machine is paid 25% of what it earns in months 1-3, 50% in months 4-6, 75% in months 7-9 and everything after that; the rest is held. At month 16 half of the held amount is returned, the other half when the machine leaves properly (`node settle.js --exit <id> graceful`). If it just disappears (`--exit <id> abrupt`) what was held is forfeited. Faking costs more than it pays.
+- **Reputation score (Storj audit scoring, [audit-suspend blueprint](https://github.com/storj/storj/blob/6c34ff64adde51c5d819b2800ef1e59f67f75f0e/docs/blueprints/audit-suspend.md)).** Every check is an audit: `alpha = L*alpha + w(1+v)/2`, `beta = L*beta + w(1-v)/2`, `score = alpha/(alpha+beta)`. Below 0.6 the machine is suspended (earns nothing, no new customers, checks continue so it can recover above 0.7); suspended for more than 24 h it loses its customers. The numbers (L 0.95, w 1, start alpha 10) are my own: Storj's were not in the pages I read.
+- **Looked at, not copied.** Akash pays providers per block out of a customer-funded escrow, which fits once customers pay (here the daily pool is a fixed sum). Flux and Sia lock collateral on-chain; that needs a token contract and is a later step.

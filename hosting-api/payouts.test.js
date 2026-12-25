@@ -14,7 +14,7 @@ const W1 = "0x" + "a".repeat(40), W2 = "0x" + "b".repeat(40), day = "2026-11-16"
   t("standby machine earns nothing", g("C").server_hours === 0 && g("C").pay_usd === 0);
   t("pool is split by server-hours (A about 2x B)", g("A").pay_usd > 1.9 * g("B").pay_usd && g("A").pay_usd < 2.1 * g("B").pay_usd, [g("A").pay_usd, g("B").pay_usd]);
   t("machine with no wallet is held, not paid", g("D").pay_usd === 0 && g("D").held_reason === "no wallet set", g("D"));
-  const paid = r.payouts.reduce((a, p) => a + p.pay_usd + p.held_usd, 0);
+  const paid = r.payouts.reduce((a, p) => a + p.pay_usd + p.held_usd + p.held_back_usd, 0);
   t("payouts + held + dust equal the pool exactly", Math.abs(paid + r.unassigned_dust_usd - 30) < 1e-9, [paid, r.unassigned_dust_usd]);
   // offline gap: machine A goes silent for 3 hours then beats once -> only MAXGAP seconds credited
   const before = JSON.parse(await store.get("ledger-A.json")).secs[day]; T += 3 * 3600 * 1000; await beat("A", { w: W1, active: true, servers: 2 });
@@ -22,6 +22,7 @@ const W1 = "0x" + "a".repeat(40), W2 = "0x" + "b".repeat(40), day = "2026-11-16"
   // minimum payout carries over
   const dir2 = fs.mkdtempSync(path.join(os.tmpdir(), "pay-")); fs.mkdirSync(path.join(dir2, "blobs")); const s2 = _fsStore(dir2); let T2 = Date.UTC(2026, 10, 17, 0, 0, 0); const L2 = ledger(s2, () => T2);
   for (let i = 0; i <= 10; i++) { await L2.observe({ id: "Z", wallet: W1, active: true, servers: 1, verified: 1 }); T2 += 60000; }
+  { const j = JSON.parse(await s2.get("ledger-Z.json")); j.first = Date.UTC(2024, 0, 1); await s2.put("ledger-Z.json", JSON.stringify(j)); } // a machine that has been around for years: nothing held back
   let r2 = await L2.settle("2026-11-17", 0.5, { minUsd: 1 }); t("small balance is held below the minimum", r2.payouts[0].pay_usd === 0 && r2.payouts[0].held_reason === "below minimum", r2.payouts[0]);
   T2 = Date.UTC(2026, 10, 18, 0, 0, 0); for (let i = 0; i <= 10; i++) { await L2.observe({ id: "Z", wallet: W1, active: true, servers: 1, verified: 1 }); T2 += 60000; }
   r2 = await L2.settle("2026-11-18", 0.6, { minUsd: 1 }); t("held balance is paid once it reaches the minimum", r2.payouts[0].pay_usd > 1 && r2.payouts[0].held_usd === 0, r2.payouts[0]); const r18 = r2;
@@ -35,5 +36,16 @@ const W1 = "0x" + "a".repeat(40), W2 = "0x" + "b".repeat(40), day = "2026-11-16"
   const hash = "0x" + "d".repeat(64), pd = await L2.markPaid("2026-11-18", hash); t("marking paid records the transaction", pd.status === "paid" && pd.tx === hash);
   let e2 = ""; try { await L2.markPaid("2026-11-18", hash); } catch (e) { e2 = e.message; } t("a day cannot be marked paid twice", /already marked paid/.test(e2), e2);
   let e3 = ""; try { await L2.markPaid("2026-11-18", "0x12"); } catch (e) { e3 = e.message; } t("a bad transaction hash is refused", /transaction hash/.test(e3), e3);
-  console.log(ok + " passed, " + bad + " failed"); process.exit(bad ? 1 : 0);
+    // held-back amount (Storj schedule): 75% months 1-3, 50% 4-6, 25% 7-9, 0 after; half back at month 16; graceful exit pays the rest, abrupt exit forfeits it
+  { const d3 = fs.mkdtempSync(path.join(os.tmpdir(), "pay-")); fs.mkdirSync(path.join(d3, "blobs")); const s3 = _fsStore(d3); let T3 = Date.UTC(2026, 0, 1, 0, 0, 0); const L3 = ledger(s3, () => T3);
+    const run = async (id) => { for (let i = 0; i < 3; i++) { await L3.observe({ id, wallet: W1, active: true, verified: 1 }); T3 += 60000; } };
+    await run("N"); const day0 = new Date(T3 - 60000).toISOString().slice(0, 10);
+    let q = await L3.settle(day0, 8, { minUsd: 0.01 }); t("month 1: 75% of earnings are held back", q.payouts[0].hold_pct === 75 && Math.abs(q.payouts[0].held_back_usd - 6) < 1e-9 && Math.abs(q.payouts[0].pay_usd - 2) < 1e-9, q.payouts[0]);
+    const at = async (months) => { T3 = Date.UTC(2026, 0, 1) + months * 30 * 86400000 + 3600000; await run("N"); const dd = new Date(T3 - 60000).toISOString().slice(0, 10); return (await L3.settle(dd, 8, { minUsd: 0.01 })).payouts[0]; };
+    let x = await at(4); t("month 5: 50% held", x.hold_pct === 50, x); x = await at(7.5); t("month 8: 25% held", x.hold_pct === 25, x); x = await at(10); t("month 11: nothing held", x.hold_pct === 0 && x.held_back_usd === 0, x);
+    const heldBefore = JSON.parse(await s3.get("bal-N.json")).held; x = await at(15.5); const bal = JSON.parse(await s3.get("bal-N.json"));
+    t("month 16: half of what was held comes back (once)", bal.rel === true && Math.abs(bal.held - Math.floor(heldBefore / 2)) <= 1 && x.pay_usd > 0, [heldBefore, bal.held]);
+    const gone = await L3.exit("N", false); t("abrupt exit forfeits what is still held", gone.forfeited_usd > 0 && JSON.parse(await s3.get("bal-N.json")).held === 0, gone);
+    T3 += 86400000; await run("M"); await L3.settle(new Date(T3 - 60000).toISOString().slice(0, 10), 8, { minUsd: 0.01 }); const mh = JSON.parse(await s3.get("bal-M.json")).held; const ok2 = await L3.exit("M", true); t("graceful exit pays out what was held", mh > 0 && ok2.carry_usd * 1e6 >= mh, ok2); }
+console.log(ok + " passed, " + bad + " failed"); process.exit(bad ? 1 : 0);
 })();

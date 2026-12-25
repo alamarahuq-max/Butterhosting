@@ -23,9 +23,17 @@ const W1 = "0x" + "a".repeat(40), W2 = "0x" + "b".repeat(40), day = "2026-11-16"
   const dir2 = fs.mkdtempSync(path.join(os.tmpdir(), "pay-")); fs.mkdirSync(path.join(dir2, "blobs")); const s2 = _fsStore(dir2); let T2 = Date.UTC(2026, 10, 17, 0, 0, 0); const L2 = ledger(s2, () => T2);
   for (let i = 0; i <= 10; i++) { await L2.observe({ id: "Z", wallet: W1, active: true, servers: 1 }); T2 += 60000; }
   let r2 = await L2.settle("2026-11-17", 0.5, { minUsd: 1 }); t("small balance is held below the minimum", r2.payouts[0].pay_usd === 0 && r2.payouts[0].held_reason === "below minimum", r2.payouts[0]);
-  for (let i = 0; i <= 10; i++) { await L2.observe({ id: "Z", wallet: W1, active: true, servers: 1 }); T2 += 60000; }
-  r2 = await L2.settle("2026-11-17", 0.6, { minUsd: 1 }); t("held balance is paid once it reaches the minimum", r2.payouts[0].pay_usd > 1 && r2.payouts[0].held_usd === 0, r2.payouts[0]);
+  T2 = Date.UTC(2026, 10, 18, 0, 0, 0); for (let i = 0; i <= 10; i++) { await L2.observe({ id: "Z", wallet: W1, active: true, servers: 1 }); T2 += 60000; }
+  r2 = await L2.settle("2026-11-18", 0.6, { minUsd: 1 }); t("held balance is paid once it reaches the minimum", r2.payouts[0].pay_usd > 1 && r2.payouts[0].held_usd === 0, r2.payouts[0]); const r18 = r2;
   t("rejects a malformed wallet", !L.WALLET.test("0x123") && L.WALLET.test(W1));
   r2 = await L2.settle("2030-01-01", 10); t("nobody hosted, nothing paid", r2.payouts.length === 0);
+  // safety: a day cannot be settled twice, the CSV only lists payable rows, and marking paid works once
+  let dup = ""; try { await L2.settle("2026-11-18", 0.6); } catch (e) { dup = e.message; } t("settling the same day twice is refused", /already settled/.test(dup), dup);
+  const TOK = "0x" + "c".repeat(40), csv = L2.csv(r18, TOK).trim().split("\n"); t("CSV has a header and one row per payable wallet", csv.length === 2 && csv[0] === "token_type,token_address,receiver,amount,id" && csv[1].startsWith("erc20," + TOK + "," + W1 + ","), csv);
+  t("CSV amount equals the payout", Math.abs(+csv[1].split(",")[3] - r18.payouts[0].pay_usd) < 1e-9, csv[1]);
+  let e1 = ""; try { L2.csv(r18, "nope"); } catch (e) { e1 = e.message; } t("CSV needs a real token address", /USDC/.test(e1));
+  const hash = "0x" + "d".repeat(64), pd = await L2.markPaid("2026-11-18", hash); t("marking paid records the transaction", pd.status === "paid" && pd.tx === hash);
+  let e2 = ""; try { await L2.markPaid("2026-11-18", hash); } catch (e) { e2 = e.message; } t("a day cannot be marked paid twice", /already marked paid/.test(e2), e2);
+  let e3 = ""; try { await L2.markPaid("2026-11-18", "0x12"); } catch (e) { e3 = e.message; } t("a bad transaction hash is refused", /transaction hash/.test(e3), e3);
   console.log(ok + " passed, " + bad + " failed"); process.exit(bad ? 1 : 0);
 })();

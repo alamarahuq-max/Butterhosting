@@ -5,7 +5,10 @@
 const { loadCfg, saveCfg, WALLET_RE, crypto, ok, fail } = (() => { const c = require("./core"); return { ...c, crypto: require("crypto") }; })();
 const sys = require("./sys"), dk = require("./docker");
 const VERSION = "1";
-let servers = null, timer = null;
+let servers = null, timer = null, chal = null; const lastShare = {};
+const sha256 = (x) => crypto.createHash("sha256").update(String(x)).digest("hex");
+// the network sends a fresh number every minute; we answer it in the next heartbeat with HMAC(sha256(secret), number)
+const proofFor = (secret, nonce) => crypto.createHmac("sha256", sha256(secret)).update("challenge:" + nonce).digest("hex");
 const srv = () => servers || (servers = require("./servers"));
 const cc = () => loadCfg().commercial;
 
@@ -23,7 +26,7 @@ async function post(path, body) {
 }
 function summary() {
   const c = cc(); return { enabled: c.enabled, state: c.state, node_id: c.node_id, wallet: c.wallet, ram_share_mb: c.ram_share_mb, max_servers: c.max_servers, hosted: c.hosted || [],
-    earned_usd: c.earned_usd, pending_usd: c.pending_usd, last_heartbeat: c.last_heartbeat, error: c.error };
+    earned_usd: c.earned_usd, pending_usd: c.pending_usd, last_heartbeat: c.last_heartbeat, error: c.error, verification: c.verification || null };
 }
 async function enroll() {
   const c = cc(); if (!c.node_id) c.node_id = crypto.randomBytes(8).toString("hex"); c.state = "registering"; saveCfg();
@@ -37,13 +40,19 @@ async function beat() {
     if (!c.secret) await enroll();
     const hosted = (await dk.ps()).filter((x) => /buttercommercial=1/.test(x.Labels || ""));
     const m = sys.mem(); const room = Math.max(0, Math.min(c.ram_share_mb, m.avail - 600));
-    const r = await post("/node/heartbeat", { id: c.node_id, secret: c.secret, active: true, servers: hosted.filter((x) => x.State === "running").length, free_mb: room, ram_share_mb: c.ram_share_mb, max_servers: c.max_servers, wallet: c.wallet });
+    // join addresses of the customer servers we run: the network connects to them to verify we really host (free internet link, one per server)
+    const addrs = {}; for (const x of hosted.filter((x) => x.State === "running")) { const n = x.Names.replace(/^bw-/, "");
+      let j = srv().joinOf(n); if (!j && Date.now() - (lastShare[n] || 0) > 300000) { lastShare[n] = Date.now(); try { j = (await srv().share(n)).join; } catch (e) {} }
+      if (j) addrs[n] = j; }
+    const r = await post("/node/heartbeat", { id: c.node_id, secret: c.secret, active: true, servers: hosted.filter((x) => x.State === "running").length, free_mb: room, ram_share_mb: c.ram_share_mb, max_servers: c.max_servers, wallet: c.wallet,
+      proof: chal ? proofFor(c.secret, chal) : undefined, addrs });
+    chal = r.challenge || null; c.verification = r.verification || null;
     c.earned_usd = r.earned_usd || 0; c.pending_usd = r.pending_usd || 0; c.last_heartbeat = Date.now(); c.state = "online"; c.error = "";
     await reconcile(r.work || [], hosted);
     c.hosted = (await dk.ps()).filter((x) => /buttercommercial=1/.test(x.Labels || "")).map((x) => { const L = {}; (x.Labels || "").split(",").forEach((kv) => { const i = kv.indexOf("="); if (i > 0) L[kv.slice(0, i)] = kv.slice(i + 1); }); return { name: x.Names.replace(/^bw-/, ""), owner: L.butterowner || "", state: x.State }; });
     saveCfg();
   } catch (e) {
-    if (e.code === 403) { c.secret = ""; } // the network forgot us: enroll again next time
+    if (e.code === 403) { c.secret = ""; chal = null; } // the network forgot us: enroll again next time
     c.state = Date.now() - (c.last_heartbeat || 0) > 180000 ? "offline" : c.state; if (c.state === "registering" || !c.last_heartbeat) c.state = "error"; c.error = String(e.message).slice(0, 200); saveCfg();
   }
 }
@@ -52,7 +61,7 @@ async function reconcile(work, hosted) {
   for (const w of work.slice(0, cc().max_servers)) {
     if (!/^[a-z0-9][a-z0-9-]{1,23}$/.test(w.name || "") || have.has(w.name) || (await dk.exists(w.name))) continue;
     try { await srv().create({ n: w.name, type: "java", flavor: ["paper", "vanilla", "fabric", "forge"].includes(w.flavor) ? w.flavor : "paper", ver: w.version || "LATEST", mem: Math.min(+w.mem || 1024, cc().ram_share_mb), share: "none", cross: "0" });
-      const f = srv().readConf(w.name); if (f) { f.commercial = true; f.owner = String(w.owner || ""); srv().writeConf(w.name, f); await require("./core").run("docker", ["rm", "-f", dk.cname(w.name)]); await srv().launch(w.name, f); } } catch (e) {}
+      const f = srv().readConf(w.name); if (f) { f.commercial = true; f.owner = String(w.owner || ""); f.env = { ...(f.env || {}), MOTD: "ButterHosting " + String(w.canary || "").replace(/[^A-Za-z0-9-]/g, "") }; srv().writeConf(w.name, f); await require("./core").run("docker", ["rm", "-f", dk.cname(w.name)]); await srv().launch(w.name, f); } } catch (e) {}
   }
   const want = new Set(work.map((w) => w.name));
   for (const x of hosted) { const n = x.Names.replace(/^bw-/, ""); if (!want.has(n)) { await require("./core").run("docker", ["rm", "-f", x.Names]); require("fs").rmSync(srv().sdir(n), { recursive: true, force: true }); } }
@@ -70,4 +79,4 @@ async function set(b) {
   }
   saveCfg(); return ok(summary());
 }
-module.exports = { summary, set, start, beat };
+module.exports = { summary, set, start, beat, proofFor };

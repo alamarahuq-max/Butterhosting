@@ -20,7 +20,7 @@ lb config noauto \
   --archive-areas "main contrib non-free non-free-firmware" \
   --binary-images iso-hybrid --bootloaders "syslinux,grub-efi" \
   --debian-installer live --debian-installer-gui false \
-  --bootappend-live "boot=live components quiet hostname=butter-box username=butter noautologin" \
+  --bootappend-live "boot=live components hostname=butter-box username=butter noautologin console=tty0 console=ttyS0,115200 systemd.show_status=1" \
   --iso-application ButterOS --iso-publisher ButterHosting --iso-volume ButterOS \
   --apt-recommends false --security true --updates true --memtest none
 lb build 2>&1 | tail -n 4000 > "$OUT/live-build.log" || { tail -60 "$OUT/live-build.log"; exit 1; }

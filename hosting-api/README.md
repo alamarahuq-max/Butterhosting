@@ -114,7 +114,7 @@ What happens: the machine watches the Codespace's heartbeat. If it is silent for
 Limits, on purpose: only one machine is active at a time; while on a backup machine nobody can start a *new* Discord sign-in (existing logins keep working), and uploads through the site are limited to 4 MB; backup machines need a free tunnel (Cloudflare quick tunnel, no account) so the site can reach them; worlds over 400 MB are not synced; a server you had stopped starts again after a takeover.
 
 ## Payouts (proof of concept, no money moves)
-Machines that host for the site get paid by the hour they actually ran servers. Set `PAYOUT_LEDGER=1` on the main server and `BUTTER_WALLET=0x...` (an EVM address) on each ButterOS machine. The main server credits a machine only for time its heartbeat says it was running servers, at most 5 minutes per heartbeat (silence earns nothing) and at most 6 servers counted per machine. Each day run `node settle.js 2026-11-16 12.50` with the day's pool in USD: it splits the pool by server-hours in exact micro-dollars, holds balances under the minimum or without a wallet, and writes `payout-<day>.json` (status pending) to the registry. Sending USDC is not implemented, because it needs a treasury wallet key that must stay out of the repo.
+Machines that host for the site are credited only for time the network VERIFIED (see "Paid hosting: verified earnings" below). Self-reported numbers earn nothing, and the old `PAYOUT_LEDGER` heartbeat path has been removed.
 Known limits: a machine could lie about its servers, so a real version must have the main server join the Minecraft address itself and credit only what it can reach; and hosting by home machines currently happens only during a failover, because servers are not yet spread across machines.
 
 ## Storage and the "Docker error"
@@ -126,9 +126,25 @@ Machines running ButterOS or the Butter app can "Host commercially". They are pa
 - **Challenge, every minute.** Each heartbeat reply carries a fresh random number. The next heartbeat must answer it with `HMAC(sha256(secret), number)`. A replayed or copied heartbeat fails.
 - **Probe, every minute, per customer server.** The network connects to the server's public join address (the free internet link) and does a Minecraft status ping. It only counts if the MOTD carries that server's secret canary (`BH-…`), which the host receives in the work assignment. Probes only go to public addresses on ports 1024 and up.
 - Only servers that passed the probe, in a heartbeat whose challenge was answered, are credited (one minute each, at most 5 minutes per heartbeat). Standby machines and silent gaps earn nothing. Counters per day (`ver` in the ledger) feed the "Verifications today" number in the dashboard.
-- **Daily pool split.** `node settle.js 2026-12-01 25.00 --token <USDC contract>` splits that day's pool by verified server-hours, in whole micro-dollars so the payouts add up exactly, holds balances under the minimum, refuses to settle a day twice, and writes `payout-<day>.csv` in Safe "CSV Airdrop" format.
+- **Daily pool split.** `node settle.js 2026-12-01 25.00 --max-rate 0.05 --token <USDC contract>` (run on the API machine; it reads `DATA_DIR/nodes`, or set `NODES_DIR`) splits that day's pool by verified server-hours, in whole micro-dollars so the payouts add up exactly, holds balances under the minimum, refuses to settle a day twice, and writes `payout-<day>.csv` in Safe "CSV Airdrop" format.
 - **Sending.** The CSV is uploaded in a Safe multisig (or any batch sender) and sent from your wallet. No private key is stored in this repo. Afterwards `node settle.js --paid 2026-12-01 0x<tx hash>` records the transaction. Nothing is sent automatically.
 
 Limits worth knowing: a probe proves that something reachable answers as that server, not that the world data is intact. Hosts without an internet link earn nothing, because nothing can be verified. Bedrock customer servers are not offered yet.
 
 Tests: `node verify.test.js`, `node nodes.test.js`, `node payouts.test.js`.
+
+### Attacks tried against this (node attack.test.js)
+
+`attack.test.js` tries to earn without hosting, against the real code, and must end with "0 of N attacks still work". What it covers and the result:
+
+| Attack | Result |
+|---|---|
+| One fake responder answers for 6 customers (6x pay) | blocked: each server needs its own address and MOTD may hold only its own canary |
+| Server on only at heartbeat moments | blocked: both heartbeat probes must pass, then random surprise probes (every ~8-40 s) set the share; one heartbeat credits at most 90 s |
+| Fake machines claiming huge RAM / 50 slots to collect customers | blocked: a machine needs 30 verified heartbeats first, holds at most 6 servers whatever it claims |
+| Machine that fails every probe keeps the customer | blocked: 10 failed checks in a row take the server away and add a strike (3 strikes = no new customers) |
+| Using probes as a port scanner (error text) | blocked: every failure reads the same to the host |
+| Anonymous enroll spam | blocked: 10 per address per hour, 5000 machines in total |
+| Heartbeat saved after settle undoes "paid" | blocked: balances live in their own `bal-<id>.json` that only settle writes |
+| Fake farm drains the pool | limited: price cap (`--max-rate`, default $0.05 per verified server-hour) |
+| **A program that imitates the Minecraft ping** | **not blockable by probing**: from outside it is a server. Its damage is capped by the price cap, and a failing real player experience is the only full proof. |

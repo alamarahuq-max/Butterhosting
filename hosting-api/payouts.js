@@ -19,14 +19,23 @@ module.exports = function ledger(store, now = () => Date.now()) {
     async observe(hb) {
       const L = await load(hb.id), t = now();
       if (hb.wallet && WALLET.test(hb.wallet)) L.wallet = hb.wallet;
-      if (L.last != null && hb.active && hb.servers > 0) {
+      // hb.verified (set by nodes.js after the challenge and the probes) is what counts. Without it (older callers) the reported number is used.
+      const n = hb.verified != null ? hb.verified : hb.servers;
+      if (L.last != null && hb.active && n > 0) {
         const dt = Math.max(0, Math.min((t - L.last) / 1000, MAXGAP)), d = day(t);
-        L.secs[d] = (L.secs[d] || 0) + dt * Math.min(hb.servers, MAX_SERVERS);
+        L.secs[d] = (L.secs[d] || 0) + dt * Math.min(n, MAX_SERVERS);
+      }
+      if (hb.v) { // verification counters per day: how many checks were made and how many passed
+        const d = day(t), v = (L.ver = L.ver || {}), x = (v[d] = v[d] || { challenges: 0, challenges_ok: 0, probes: 0, probes_ok: 0 });
+        x.challenges += hb.v.challenges | 0; x.challenges_ok += hb.v.challenges_ok | 0; x.probes += hb.v.probes | 0; x.probes_ok += hb.v.probes_ok | 0;
+        const keep = Object.keys(v).sort().slice(-60); for (const k of Object.keys(v)) if (!keep.includes(k)) delete v[k];
       }
       L.last = t; await store.put(key(hb.id), JSON.stringify(L)); return L;
     },
     // split poolUsd for one day. minUsd: smaller balances wait (carry) until they reach it.
-    async settle(d, poolUsd, { minUsd = 1 } = {}) {
+    async settle(d, poolUsd, { minUsd = 1, force = false } = {}) {
+      if (!/^\d{4}-\d\d-\d\d$/.test(d) || !(poolUsd > 0) || !isFinite(poolUsd)) throw new Error("need a day (YYYY-MM-DD) and a pool above zero");
+      if (!force && await store.get("payout-" + d + ".json")) throw new Error("day " + d + " was already settled; running it again would pay twice");
       const micro = Math.floor(poolUsd * 1e6), files = (await store.list("ledger-")), L = [];
       for (const f of files) L.push(JSON.parse(await store.get(f)));
       const total = L.reduce((a, x) => a + (x.secs[d] || 0), 0), out = [];
@@ -42,6 +51,19 @@ module.exports = function ledger(store, now = () => Date.now()) {
       for (const x of L) await store.put(key(x.id), JSON.stringify(x));
       const res = { day: d, pool_usd: micro / 1e6, unassigned_dust_usd: (micro - given) / 1e6, total_server_hours: +(total / 3600).toFixed(3), payouts: out, status: "pending" };
       await store.put("payout-" + d + ".json", JSON.stringify(res)); return res;
+    },
+    // Safe "CSV Airdrop" format (app.safe.global): one USDC transfer per row, so the whole day is sent from a multisig in one transaction. No key lives in this repo.
+    csv(res, tokenAddress) {
+      if (!WALLET.test(tokenAddress || "")) throw new Error("token must be the USDC contract address (0x + 40 hex)");
+      const rows = res.payouts.filter((x) => x.pay_usd > 0 && WALLET.test(x.wallet || ""));
+      return ["token_type,token_address,receiver,amount,id"].concat(rows.map((x) => ["erc20", tokenAddress, x.wallet, x.pay_usd.toFixed(6), ""].join(","))).join("\n") + "\n";
+    },
+    // after the batch was sent: remember the transaction so the same day is never sent twice
+    async markPaid(d, tx) {
+      if (!/^0x[0-9a-fA-F]{64}$/.test(tx || "")) throw new Error("tx must be a transaction hash (0x + 64 hex)");
+      const s = await store.get("payout-" + d + ".json"); if (!s) throw new Error("no payout for " + d);
+      const res = JSON.parse(s); if (res.status === "paid") throw new Error(d + " is already marked paid (" + res.tx + ")");
+      res.status = "paid"; res.tx = tx; res.paid_at = now(); await store.put("payout-" + d + ".json", JSON.stringify(res)); return res;
     },
     WALLET,
   };

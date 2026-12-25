@@ -119,3 +119,16 @@ Known limits: a machine could lie about its servers, so a real version must have
 
 ## Storage and the "Docker error"
 Codespaces has a small disk (32 GB). If the dashboard says Docker has an error, it is usually one of two things: Docker-in-Docker is still starting (wait a minute; `start.sh` now waits for it and tries to start it), or the disk is full. The API now refuses to create servers when less than `MIN_FREE_GB` (default 3) is free and the dashboard says so. To free space: delete old Codespaces you do not use, run `docker system prune -a` (this removes server images; they are downloaded again when needed), and keep large worlds out of the Codespace (failover copies are capped at 400 MB per server).
+
+## Paid hosting: verified earnings (USDC)
+Machines running ButterOS or the Butter app can "Host commercially". They are paid only for **verified** hosting time:
+
+- **Challenge, every minute.** Each heartbeat reply carries a fresh random number. The next heartbeat must answer it with `HMAC(sha256(secret), number)`. A replayed or copied heartbeat fails.
+- **Probe, every minute, per customer server.** The network connects to the server's public join address (the free internet link) and does a Minecraft status ping. It only counts if the MOTD carries that server's secret canary (`BH-…`), which the host receives in the work assignment. Probes only go to public addresses on ports 1024 and up.
+- Only servers that passed the probe, in a heartbeat whose challenge was answered, are credited (one minute each, at most 5 minutes per heartbeat). Standby machines and silent gaps earn nothing. Counters per day (`ver` in the ledger) feed the "Verifications today" number in the dashboard.
+- **Daily pool split.** `node settle.js 2026-12-01 25.00 --token <USDC contract>` splits that day's pool by verified server-hours, in whole micro-dollars so the payouts add up exactly, holds balances under the minimum, refuses to settle a day twice, and writes `payout-<day>.csv` in Safe "CSV Airdrop" format.
+- **Sending.** The CSV is uploaded in a Safe multisig (or any batch sender) and sent from your wallet. No private key is stored in this repo. Afterwards `node settle.js --paid 2026-12-01 0x<tx hash>` records the transaction. Nothing is sent automatically.
+
+Limits worth knowing: a probe proves that something reachable answers as that server, not that the world data is intact. Hosts without an internet link earn nothing, because nothing can be verified. Bedrock customer servers are not offered yet.
+
+Tests: `node verify.test.js`, `node nodes.test.js`, `node payouts.test.js`.

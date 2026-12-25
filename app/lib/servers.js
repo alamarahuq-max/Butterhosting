@@ -322,6 +322,7 @@ async function share(n) {
   if (!got) { unshare(n); fail("Could not open the internet link (is this machine online?)"); }
   joins[n] = got; return ok({ join: got });
 }
+const joinOf = (n) => joins[n] || null;
 function unshare(n) { try { tunnels[n] && tunnels[n].kill(); } catch (e) {} try { run("docker", ["rm", "-f", "bw-bore-" + n]); } catch (e) {} delete tunnels[n]; delete joins[n]; return ok(); }
 
 // ---------- files ----------
@@ -390,5 +391,5 @@ function timers() {
   }, 60000).unref();
 }
 
-module.exports = { status, versions, create, logs, control, del, players, playerCmd, cmd, srvconf, setprops, setsrvconf, setversion, rename, clone, list, listEdit, plugin, plugins, rmplugin, cracked, share, unshare,
+module.exports = { joinOf, status, versions, create, logs, control, del, players, playerCmd, cmd, srvconf, setprops, setsrvconf, setversion, rename, clone, list, listEdit, plugin, plugins, rmplugin, cracked, share, unshare,
   ls, cat, write, mkdir, rm, put, uploadJar, makeBackup, backupList, restore, bfile, bdir, timers, runArgs, launch, loadConf, readConf, writeConf, sdir, nextPort, valid, JAVA_NEED, KEEP, safe };

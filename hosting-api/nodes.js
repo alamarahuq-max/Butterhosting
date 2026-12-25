@@ -4,11 +4,12 @@
    Work: the site (or an admin) assigns customer servers to a node with assign(); the node fetches them in its heartbeat reply and runs them.
    A node's secret is shown to it once and only a hash is stored. */
 const crypto = require("crypto");
-const ledgerOf = require("./payouts");
+const ledgerOf = require("./payouts"), V = require("./verify");
 const ID = /^[a-f0-9]{16}$/, WALLET = /^0x[0-9a-fA-F]{40}$/;
 const sha = (s) => crypto.createHash("sha256").update(String(s)).digest("hex");
 
-module.exports = function nodes(store, now = () => Date.now()) {
+module.exports = function nodes(store, now = () => Date.now(), opts = {}) {
+  const probe = opts.probe || ((addr, name) => V.probe(addr, name, opts));
   const ledger = ledgerOf(store, now), key = (id) => "node-" + id + ".json", wkey = (id) => "work-" + id + ".json";
   const rl = new Map(); // tiny per-id rate limit: at most one heartbeat per 10 s
   async function load(id) { const s = await store.get(key(id)); return s ? JSON.parse(s) : null; }
@@ -28,11 +29,29 @@ module.exports = function nodes(store, now = () => Date.now()) {
       rec.last = t; rec.active = !!b.active; rec.servers = n(b.servers, 0, 50, 0); rec.free_mb = n(b.free_mb, 0, 1e7, 0);
       rec.ram_share_mb = n(b.ram_share_mb, 512, 262144, rec.ram_share_mb); rec.max_servers = n(b.max_servers, 1, 50, rec.max_servers);
       if (b.wallet !== undefined) rec.wallet = WALLET.test(b.wallet || "") ? b.wallet : null;
-      await store.put(key(b.id), JSON.stringify(rec));
-      const L = await ledger.observe({ id: rec.id, ts: t, active: rec.active, servers: rec.servers, wallet: rec.wallet });
-      const work = JSON.parse((await store.get(wkey(b.id))) || "[]");
-      const today = new Date(t).toISOString().slice(0, 10), pend = (L.carry || 0) / 1e6;
-      return { code: 200, ok: true, work, earned_usd: (L.paid || 0) / 1e6, pending_usd: pend, today_server_hours: +(((L.secs || {})[today] || 0) / 3600).toFixed(3) };
+      // 1. challenge: did this heartbeat answer the number we sent last time (within 3 minutes)?
+      const asked = !!(rec.chal && t - rec.chal.t <= 180000);
+      const attested = asked && typeof b.proof === "string" && V.same(b.proof, V.proof(rec.hash, rec.chal.nonce));
+      rec.chal = { nonce: crypto.randomBytes(16).toString("hex"), t };
+      // 2. probes: connect to every customer server this node runs and look for its canary in the MOTD
+      const work = JSON.parse((await store.get(wkey(b.id))) || "[]"), addrs = b.addrs && typeof b.addrs === "object" ? b.addrs : {}, checks = [];
+      if (attested) {
+        const list = work.slice(0, 6);
+        await Promise.all(list.map(async (w) => {
+          const addr = typeof addrs[w.name] === "string" ? addrs[w.name] : "";
+          let r; try { r = addr ? await probe(addr, w.name) : { ok: false, error: "no join address reported" }; } catch (e) { r = { ok: false, error: "probe failed" }; }
+          const pass = !!(r && r.ok && String(r.motd || "").includes(V.canary(rec.hash, w.name)));
+          checks.push({ name: w.name, ok: pass, error: pass ? null : (r && r.ok ? "wrong server answered (canary missing)" : (r && r.error) || "no answer"), players: pass ? r.players | 0 : 0, latency_ms: pass ? r.latency_ms | 0 : null });
+        }));
+      }
+      const verified = checks.filter((c) => c.ok).length;
+      rec.verif = { t, attested, checks }; await store.put(key(b.id), JSON.stringify(rec));
+      const L = await ledger.observe({ id: rec.id, ts: t, active: rec.active, servers: rec.servers, verified, wallet: rec.wallet,
+        v: { challenges: asked ? 1 : 0, challenges_ok: attested ? 1 : 0, probes: checks.length, probes_ok: verified } });
+      const today = new Date(t).toISOString().slice(0, 10), pend = (L.carry || 0) / 1e6, vd = (L.ver || {})[today] || {};
+      return { code: 200, ok: true, challenge: rec.chal.nonce, work: work.map((w) => ({ ...w, canary: V.canary(rec.hash, w.name) })), earned_usd: (L.paid || 0) / 1e6, pending_usd: pend,
+        today_server_hours: +(((L.secs || {})[today] || 0) / 3600).toFixed(3),
+        verification: { attested, asked, verified_servers: verified, checks, verifications_today: (vd.challenges_ok | 0) + (vd.probes_ok | 0), failed_today: ((vd.challenges | 0) - (vd.challenges_ok | 0)) + ((vd.probes | 0) - (vd.probes_ok | 0)) } };
     },
     async online() { const out = []; for (const f of await store.list("node-")) { const r = JSON.parse(await store.get(f)); if (now() - r.last < 180000) out.push(r); } return out; },
     // give a customer server to the least loaded online node that has room (ram in MB). Returns the node id or null.

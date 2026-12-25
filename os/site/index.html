@@ -71,7 +71,7 @@ footer .w{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px
 <div class="banner"><h1 class="fit" id="fit" translate="no">ButterOS</h1></div>
 <main id="main" class="w">
 <p class="lede">Minecraft servers on an old PC.</p>
-<div class="facts" aria-label="Key facts"><div><b>&lt;200 MB</b><small>RAM at idle</small></div><div><b>Java + Bedrock</b><small>both editions</small></div><div><b>Free</b><small>649 MB download</small></div></div>
+<div class="facts" aria-label="Key facts"><div><b>Wi-Fi works</b><small>Debian drivers built in</small></div><div><b>Java + Bedrock</b><small>both editions</small></div><div><b>Free</b><small>1.4 GB download</small></div></div>
 
 <section id="run" aria-labelledby="h-run"><h2 id="h-run">linux, mac, windows</h2><div>
  <p class="dim">Run it inside the system you already use. Installs Docker if needed, then opens at 127.0.0.1:8080. On Windows it works from Command Prompt or PowerShell.</p>
@@ -87,14 +87,14 @@ footer .w{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px
 </div></section>
 
 <section id="download" aria-labelledby="h-dl"><h2 id="h-dl">boot from usb</h2><div>
- <p><a class="b go" href="https://github.com/alamarahuq-max/Butterhosting/releases/download/butteros-wifi/ButterOS.iso" target="_blank" rel="noopener">download iso</a><br><span class="dim small"><span data-size>649 MB</span>, 64-bit Intel or AMD, 2 GB USB stick or bigger</span></p>
+ <p><a class="b go" href="https://github.com/alamarahuq-max/Butterhosting/releases/download/butteros-debian/ButterOS.iso" target="_blank" rel="noopener">download iso</a><br><span class="dim small"><span data-size>1353 MB</span>, 64-bit Intel or AMD, 2 GB USB stick or bigger</span></p>
  <ol class="steps">
   <li><h3>Write it to a USB stick</h3><p>Use <a href="https://etcher.balena.io/" target="_blank" rel="noopener">balenaEtcher</a> or <a href="https://rufus.ie/" target="_blank" rel="noopener">Rufus</a> in DD mode. It erases the stick.</p></li>
   <li><h3>Turn off Secure Boot</h3><p>In the PC's BIOS or UEFI settings.</p></li>
   <li><h3>Boot from the stick</h3><p>Plug in a cable or Wi-Fi adapter, open the boot menu (F12, F11, F9 or Esc) and pick the stick.</p></li>
   <li><h3>Open the address on screen</h3><p>Type it into a browser on the same network.</p></li>
  </ol>
- <p class="small dim">sha-256 <span class="val" id="sha" style="display:inline">756b4a18e97555e28da05218d03064560ef46d2b373a3c5d2ecddbfb73881f4b</span></p>
+ <p class="small dim">sha-256 <span class="val" id="sha" style="display:inline">908a4afaeeb8405b719b8390ca35e569ab2f21ca2eb96742e8b91a0a7883dfdf</span></p>
  <p class="small dim">No Wi-Fi? Press Alt+F2, log in and run <code>butter-net doctor</code>. Worlds live in RAM; label an ext4 partition BUTTER to keep them. Wi-Fi is tested on simulated radios only.</p>
 </div></section>
 
@@ -110,7 +110,7 @@ footer .w{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px
 </main>
 <footer id="ft">
  <canvas id="asc" aria-hidden="true"></canvas>
- <div class="w"><nav aria-label="Page"><a href="#run">linux, mac, windows</a><a href="#ubuntu">ubuntu server</a><a href="#download">boot from usb</a><a href="#other">dual boot</a><a href="https://github.com/alamarahuq-max/Butterhosting" target="_blank" rel="noopener">github</a><a href="https://github.com/alamarahuq-max/Butterhosting/releases/tag/butteros-wifi" target="_blank" rel="noopener">release notes</a></nav><span><span translate="no">ButterOS</span>, part of ButterHosting. Made by md imran.</span></div>
+ <div class="w"><nav aria-label="Page"><a href="#run">linux, mac, windows</a><a href="#ubuntu">ubuntu server</a><a href="#download">boot from usb</a><a href="#other">dual boot</a><a href="https://github.com/alamarahuq-max/Butterhosting" target="_blank" rel="noopener">github</a><a href="https://github.com/alamarahuq-max/Butterhosting/releases/tag/butteros-debian" target="_blank" rel="noopener">release notes</a></nav><span><span translate="no">ButterOS</span>, part of ButterHosting. Made by md imran.</span></div>
 </footer>
 <script>
 (function(){
@@ -126,7 +126,7 @@ function select(el){var r=document.createRange();r.selectNodeContents(el);var s=
 var $d=$;var C={l:"curl -fsSL https://raw.githubusercontent.com/alamarahuq-max/Butterhosting/main/app/install.sh | bash",w:"powershell -NoProfile -ExecutionPolicy Bypass -Command \"irm https://raw.githubusercontent.com/alamarahuq-max/Butterhosting/main/app/install.ps1 | iex\""};
 function os(w){$("cmd").textContent=w?C.w:C.l;$("osw").setAttribute("aria-pressed",w);$("osl").setAttribute("aria-pressed",!w)}
 $("osl").onclick=function(){os(false)};$("osw").onclick=function(){os(true)};if(/Win/.test(navigator.platform))os(true);
-if(window.fetch)fetch("https://api.github.com/repos/alamarahuq-max/Butterhosting/releases/tags/butteros-wifi").then(function(r){return r.ok?r.json():null}).then(function(j){
+if(window.fetch)fetch("https://api.github.com/repos/alamarahuq-max/Butterhosting/releases/tags/butteros-debian").then(function(r){return r.ok?r.json():null}).then(function(j){
  var a=j&&j.assets.filter(function(x){return x.name==="ButterOS.iso"})[0];if(!a||!/^sha256:[0-9a-f]{64}$/.test(a.digest||""))return;
  if($("sha"))$("sha").textContent=a.digest.slice(7);
  [].forEach.call(document.querySelectorAll("[data-size]"),function(e){e.textContent=Math.round(a.size/1048576)+" MB"});

@@ -70,12 +70,17 @@ const place = (E, name) => E.N.place({ name, owner: "u", flavor: "paper", versio
     stale.carry = Math.round(paid1 * 1e6); stale.paid = 0; await base.put("ledger-h1.json", JSON.stringify(stale));      // the late write
     t += 24 * 3600000; for (let i = 0; i < 3; i++) { await L.observe({ id: "h1", ts: t, active: true, verified: 1, wallet: w }); t += 60000; }
     const day2 = new Date(t - 60000).toISOString().slice(0, 10); const s2 = await L.settle(day2, 5, { minUsd: 0.01 });
-    report("H  stale ledger write after settle makes the same money payable again", s2.payouts[0].pay_usd > 5.0001, "day 1 paid " + paid1 + ", day 2 pays " + s2.payouts[0].pay_usd + " (should be 5)"); }
+    report("H  stale ledger write after settle makes the same money payable again", s2.payouts[0].pay_usd > paid1 + 1e-9, "day 1 paid " + paid1 + ", day 2 pays " + s2.payouts[0].pay_usd + " (should be the same)"); }
 
   // I. FAKE FARM DRAINS THE POOL: a lone fake machine is the only "host"; pool is $100, price cap is the defence.
   { const P = require("./payouts"); const dir = fs.mkdtempSync(path.join(os.tmpdir(), "farm-")); let t = Date.UTC(2026, 10, 16, 10, 0, 0); const L = P(f._fsStore(dir), () => t);
     for (let i = 0; i < 61; i++) { await L.observe({ id: "farm", active: true, verified: 6, wallet: "0x" + "d".repeat(40) }); t += 60000; }
     const r = await L.settle("2026-11-16", 100, { minUsd: 0.01, maxRateUsd: 0.05 }); report("I  one fake machine (6 fake servers, 1 hour) takes the whole $100 pool", r.payouts[0].pay_usd > 1, "paid " + r.payouts[0].pay_usd + " for " + r.payouts[0].server_hours + " server-hours"); }
+
+  // J. FLAKY HOST: a machine that is up half the time (answers the challenge, fails every other check) keeps earning full pay and customers.
+  { const E = await mk(), n = await enroll(E, "aaaaaaaaaaaaaaa7"); await beat(E, n); await place(E, "cust-j"); let r = await beat(E, n); const c = r.work[0].canary; let up = true; E.net["flaky.example:25565"] = () => (up ? c : null);
+    let sus = false, before = 0; for (let i = 0; i < 40; i++) { up = i % 2 === 0; r = await beat(E, n, { servers: 1, addrs: { "cust-j": "flaky.example:25565" } }); if (i === 20) before = r.today_server_hours; sus = sus || r.verification.suspended; }
+    report("J  half-time server keeps full earnings and its customer", !sus && r.today_server_hours - before > 0.15, "suspended: " + sus + ", reputation " + r.verification.reputation); }
 
   const bad = results.filter((x) => x.works).length; console.log("\n" + bad + " of " + results.length + " attacks still work"); process.exit(bad ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(2); });

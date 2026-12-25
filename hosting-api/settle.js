@@ -9,8 +9,9 @@ const a = process.argv.slice(2), opt = (k) => { const i = a.indexOf(k); return i
 const e = process.env, store = f._fsStore(e.NODES_DIR || path.join(e.DATA_DIR || path.join(__dirname, "data"), "nodes")), L = ledger(store);
 const bad = (m) => { console.error(m); process.exit(1); };
 (async () => {
+  if (a[0] === "--exit") { const r = await L.exit(a[1], a[2] === "graceful"); return console.log(JSON.stringify(r)); } // node settle.js --exit <machine id> graceful|abrupt
   if (a[0] === "--paid") { const r = await L.markPaid(a[1], a[2]); return console.log("marked paid:", r.day, r.tx); }
-  const [d, pool] = a; if (!/^\d{4}-\d\d-\d\d$/.test(d || "") || !(+pool > 0)) bad("usage: node settle.js 2026-11-16 12.50 [--min 1] [--max-rate 0.05] [--token 0xUSDC] [--force]  |  node settle.js --paid 2026-11-16 0xTXHASH");
+  const [d, pool] = a; if (!/^\d{4}-\d\d-\d\d$/.test(d || "") || !(+pool > 0)) bad("usage: node settle.js 2026-11-16 12.50 [--min 1] [--max-rate 0.05] [--token 0xUSDC] [--force]  |  node settle.js --exit <id> graceful|abrupt  |  node settle.js --paid 2026-11-16 0xTXHASH");
   const tok = opt("--token"); if (tok && !L.WALLET.test(tok)) bad("--token must be the USDC contract address");
   const r = await L.settle(d, +pool, { minUsd: +(opt("--min") || 1), maxRateUsd: +(opt("--max-rate") || 0.05), force: a.includes("--force") });
   console.log(JSON.stringify(r, null, 2));

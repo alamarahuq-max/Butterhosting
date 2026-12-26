@@ -2,13 +2,14 @@
 // 1. The main server watches each backup machine's heartbeat and adds "server-seconds" to that machine's ledger,
 //    but only for time the network VERIFIED (see verify.js / nodes.js), and never more than MAXGAP seconds per heartbeat
 //    (so a machine that goes offline earns nothing for the gap).
-// 2. Once a day, settle() splits the day's pool (in USD, e.g. a share of ad revenue) between machines by server-seconds.
-//    Amounts are whole micro-dollars (USDC has 6 decimals), so the payouts add up to exactly what was paid out; dust and anything
-//    under the minimum is carried to the next day.
+// 2. Once a day, settle() takes the day's REVENUE from customers (USD) and keeps a platform fee off the top (feePct, default 5% - hosters keep the
+//    other 95%). What is left (the "pool") is split between machines by verified server-seconds. Amounts are whole micro-dollars (USDC has 6
+//    decimals), so the payouts add up to exactly what was paid out; dust and anything under the minimum is carried to the next day.
 // 3. settle() writes payout-<day>.json with status "pending". Sending the crypto is a separate step (see send()), which is NOT implemented:
 //    it needs a treasury wallet key, and that must not live in this repo.
 const WALLET = /^0x[0-9a-fA-F]{40}$/;           // EVM address (USDC on Base/Polygon etc.)
 const MAXGAP = 300, MAX_SERVERS = 6;            // seconds credited per heartbeat at most; servers counted per machine at most
+const FEE_PCT = 5;                              // the platform's cut of customer revenue; hosters split the other 95%
 const day = (t) => new Date(t).toISOString().slice(0, 10);
 // Held-back amount, copied from Storj's storage-node payouts (storj.dev/node/faq/held-back-amount): a new machine is paid only part of what it earns,
 // the rest is held. 75% held in months 1-3, 50% in 4-6, 25% in 7-9, nothing after. At month 16 half of what was held is returned, the other half is
@@ -45,16 +46,18 @@ module.exports = function ledger(store, now = () => Date.now()) {
       delete L.carry; delete L.paid; L.last = t; await store.put(key(hb.id), JSON.stringify(L));
       return { ...L, ...(await balance(L)) };
     },
-    // split poolUsd for one day. minUsd: smaller balances wait (carry) until they reach it.
+    // split revenueUsd (what customers paid that day) between machines, after the platform's feePct is kept off the top.
+    // minUsd: smaller balances wait (carry) until they reach it.
     // maxRateUsd: the most one verified server-hour can ever be paid. The rest of the pool is NOT paid out (unspent_usd), so a flood of fake
     // machines cannot drain the whole pool, however little real hosting there is.
-    async settle(d, poolUsd, { minUsd = 1, force = false, maxRateUsd = Infinity } = {}) {
-      if (!/^\d{4}-\d\d-\d\d$/.test(d) || !(poolUsd > 0) || !isFinite(poolUsd)) throw new Error("need a day (YYYY-MM-DD) and a pool above zero");
+    async settle(d, revenueUsd, { minUsd = 1, force = false, maxRateUsd = Infinity, feePct = FEE_PCT } = {}) {
+      if (!/^\d{4}-\d\d-\d\d$/.test(d) || !(revenueUsd > 0) || !isFinite(revenueUsd)) throw new Error("need a day (YYYY-MM-DD) and revenue above zero");
+      if (!(feePct >= 0) || feePct > 100 || !isFinite(feePct)) throw new Error("feePct must be between 0 and 100");
       if (!force && await store.get("payout-" + d + ".json")) throw new Error("day " + d + " was already settled; running it again would pay twice");
-      const micro = Math.floor(poolUsd * 1e6), files = (await store.list("ledger-")), L = [];
+      const revMicro = Math.floor(revenueUsd * 1e6), feeMicro = Math.floor(revMicro * feePct / 100), micro = revMicro - feeMicro, files = (await store.list("ledger-")), L = [];
       for (const f of files) { const x = JSON.parse(await store.get(f)); Object.assign(x, await balance(x)); L.push(x); }
       const total = L.reduce((a, x) => a + (x.secs[d] || 0), 0), out = [];
-      if (total <= 0) return { day: d, pool: micro, total_server_hours: 0, payouts: [], note: "nobody hosted, nothing paid" };
+      if (total <= 0) return { day: d, revenue_usd: revMicro / 1e6, platform_fee_usd: feeMicro / 1e6, fee_pct: feePct, pool_usd: micro / 1e6, total_server_hours: 0, payouts: [], note: "nobody hosted, nothing paid" };
       let given = 0;
       const maxMicro = (secs) => maxRateUsd === Infinity ? Infinity : Math.floor(maxRateUsd * 1e6 * secs / 3600);
       for (const x of L) {
@@ -67,7 +70,7 @@ module.exports = function ledger(store, now = () => Date.now()) {
         if (ok) { x.paid += x.carry; x.carry = 0; }
       }
       for (const x of L) await store.put(bkey(x.id), JSON.stringify({ id: x.id, carry: x.carry, paid: x.paid, held: x.held || 0, forfeited: x.forfeited || 0, rel: !!x.rel, exited: x.exited || null }));
-      const res = { day: d, pool_usd: micro / 1e6, unassigned_dust_usd: (micro - given) / 1e6, max_rate_usd_per_hour: maxRateUsd === Infinity ? null : maxRateUsd, total_server_hours: +(total / 3600).toFixed(3), payouts: out, status: "pending" };
+      const res = { day: d, revenue_usd: revMicro / 1e6, platform_fee_usd: feeMicro / 1e6, fee_pct: feePct, pool_usd: micro / 1e6, unassigned_dust_usd: (micro - given) / 1e6, max_rate_usd_per_hour: maxRateUsd === Infinity ? null : maxRateUsd, total_server_hours: +(total / 3600).toFixed(3), payouts: out, status: "pending" };
       await store.put("payout-" + d + ".json", JSON.stringify(res)); return res;
     },
     // Safe "CSV Airdrop" format (app.safe.global): one USDC transfer per row, so the whole day is sent from a multisig in one transaction. No key lives in this repo.

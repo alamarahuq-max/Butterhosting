@@ -75,7 +75,7 @@ const place = (E, name) => E.N.place({ name, owner: "u", flavor: "paper", versio
   // I. FAKE FARM DRAINS THE POOL: a lone fake machine is the only "host"; pool is $100, price cap is the defence.
   { const P = require("./payouts"); const dir = fs.mkdtempSync(path.join(os.tmpdir(), "farm-")); let t = Date.UTC(2026, 10, 16, 10, 0, 0); const L = P(f._fsStore(dir), () => t);
     for (let i = 0; i < 61; i++) { await L.observe({ id: "farm", active: true, verified: 6, wallet: "0x" + "d".repeat(40) }); t += 60000; }
-    const r = await L.settle("2026-11-16", 100, { minUsd: 0.01, maxRateUsd: 0.05 }); report("I  one fake machine (6 fake servers, 1 hour) takes the whole $100 pool", r.payouts[0].pay_usd > 1, "paid " + r.payouts[0].pay_usd + " for " + r.payouts[0].server_hours + " server-hours"); }
+    const r = await L.settle("2026-11-16", 100, { minUsd: 0.01, maxRateUsd: 0.05, feePct: 0 }); report("I  one fake machine (6 fake servers, 1 hour) takes the whole $100 pool", r.payouts[0].pay_usd > 1, "paid " + r.payouts[0].pay_usd + " for " + r.payouts[0].server_hours + " server-hours"); }
 
   // J. FLAKY HOST: a machine that is up half the time (answers the challenge, fails every other check) keeps earning full pay and customers.
   { const E = await mk(), n = await enroll(E, "aaaaaaaaaaaaaaa7"); await beat(E, n); await place(E, "cust-j"); let r = await beat(E, n); const c = r.work[0].canary; let up = true; E.net["flaky.example:25565"] = () => (up ? c : null);
